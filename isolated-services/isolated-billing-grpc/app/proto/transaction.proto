@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+package transaction;
+
+import "google/protobuf/struct.proto";
+
+message Transaction {
+  string account_id = 1;
+  string order_id = 2;
+  string lookup_id = 3;
+  string currency = 4;
+  string price = 5;
+  string transaction_type = 6;
+  string provider_type = 7;
+  string provider = 8;
+  string provider_transaction_id = 9;
+  string status = 10;
+  string id = 11;
+  google.protobuf.Struct metadatas = 12;
+  double discount = 13;
+  double tax = 14;
+  double service_fee = 15;
+}
+
+message BaseTransaction {
+  string id = 1;
+  google.protobuf.Struct metadatas = 2;
+  string created_at = 3;
+  string updated_at = 4;
+  string deleted_at = 5;
+  bool is_active = 6;
+  string account_id = 7;
+  string order_id = 8;
+  string lookup_id = 9;
+  string currency = 10;
+  string price = 11;
+  string transaction_type = 12;
+  string provider_type = 13;
+  string provider = 14;
+  string provider_transaction_id = 15;
+  string status = 16;
+  repeated google.protobuf.Struct invoices = 17;
+  double discount = 18;
+  double tax = 19;
+  double service_fee = 20;
+}
+
+message CreateTransactionResponse {
+  oneof result {
+    BaseTransaction data = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct metadatas = 2;    // Dynamic meta_data
+}
+
+message ListTransactionRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+message TransactionListResponse {
+  repeated BaseTransaction data = 1;
+  int32 total = 2;        // total records matching filter
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+message ErrorDetail {
+  string field = 1;
+  string message = 2;
+  string type = 3;
+}
+
+message ErrorResponse {
+  string status = 1;
+
+  oneof body {
+    string message = 2;                 // For simple errors
+    google.protobuf.Struct errors = 3;  // For Pydantic / validation errors
+  }
+}
+
+service TransactionService {
+  rpc Create(Transaction) returns (CreateTransactionResponse);
+  rpc List(ListTransactionRequest) returns (TransactionListResponse);
+  rpc Update(Transaction) returns (CreateTransactionResponse);
+  rpc Delete(Transaction) returns (ErrorResponse);
+}

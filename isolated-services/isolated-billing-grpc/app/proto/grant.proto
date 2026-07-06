@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package grant;
+
+import "google/protobuf/struct.proto";
+
+message ReadGrant {
+  google.protobuf.Struct data = 1;
+}
+
+message Grant {
+  string from_id = 1;
+  string to_id = 2;
+  string grant_type = 3;
+  string code = 4;
+  string currency = 5;
+  string price = 6;
+  string validity = 7;
+  string id = 8;
+}
+
+message BaseGrant {
+  string id = 1;
+  google.protobuf.Struct metadatas = 2;
+  string created_at = 3;
+  string updated_at = 4;
+  string deleted_at = 5;
+  bool is_active = 6;
+  string from_id = 7;
+  string to_id = 8;
+  string grant_type = 9;
+  string code = 10;
+  string currency = 11;
+  string price = 12;
+  string validity = 13;
+}
+
+message CreateGrantResponse {
+  oneof result {
+    BaseGrant data = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct meta_data = 2;    // Dynamic meta_data
+}
+
+message ListGrantRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+message GrantListResponse {
+  repeated BaseGrant data = 1;
+  int32 total = 2;        // total records matching filter
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+message ErrorDetail {
+  string field = 1;
+  string message = 2;
+  string type = 3;
+}
+
+message ErrorResponse {
+  string status = 1;
+
+  oneof body {
+    string message = 2;                 // For simple errors
+    google.protobuf.Struct errors = 3;  // For Pydantic / validation errors
+  }
+}
+
+service GrantService {
+  rpc Create(Grant) returns (CreateGrantResponse);
+  rpc Read(Grant) returns (ReadGrant);
+  rpc List(ListGrantRequest) returns (GrantListResponse);
+  rpc Update(Grant) returns (CreateGrantResponse);
+  rpc Delete(Grant) returns (ErrorResponse);
+}

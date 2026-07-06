@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package vehicle;
+
+import "google/protobuf/struct.proto";
+
+message Vehicle {
+  string account_id = 1;
+  string registration_number = 2;
+  string engine_number = 3;
+  string chassis_number = 4;
+  string vehicle_type = 5;
+  string manufacturer = 6;
+  string model = 7;
+  string color = 8;
+  string fuel_type = 9;
+  string engine_capacity_cc = 10;
+  string seating_capacity = 11;
+  string manufacture_year = 12;
+  string registration_date = 13;
+  bool is_primary = 14;
+  google.protobuf.Struct metadatas = 15;
+  repeated string docs = 16;
+  string ownership_type = 17;
+}
+
+message ErrorResponse {
+  string status = 1;
+  string message = 2;
+}
+
+message VehicleResponse {
+  oneof result {
+    Vehicle data = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+message VehicleListResponse {
+  repeated Vehicle data = 1;
+}
+
+message VehicleFilter {
+  google.protobuf.Struct filter = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+service VehicleService {
+  rpc Create (Vehicle) returns (VehicleResponse);
+  rpc Read (Vehicle) returns (VehicleResponse);
+  rpc Update (Vehicle) returns (VehicleResponse);
+  rpc Delete (Vehicle) returns (ErrorResponse);
+  rpc List (VehicleFilter) returns (VehicleListResponse);
+}

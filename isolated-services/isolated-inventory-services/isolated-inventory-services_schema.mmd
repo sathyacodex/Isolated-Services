@@ -1,0 +1,271 @@
+---
+title: Isolated Inventory Services
+displayMode: compact
+config:
+    theme: neutral
+    er:
+        layoutDirection: TB
+        diagramPadding: 30
+        nodeSpacing: 70
+        rankSpacing: 90
+        useMaxWidth: true
+    layout: elk
+    elk:
+        mergeEdges: true
+        nodePlacementStrategy: LINEAR_SEGMENTS
+    look: handDrawn
+---
+%% SERVICE: isolated-inventory-services
+erDiagram
+    Category {
+        UUID account_id
+        UUID parent_id
+        String name
+        String code
+        String description
+        String asset_path
+        Integer depth
+    }
+    Misc {
+        UUID account_id
+        String name
+        CurrencyType currency
+        String value
+        ValueType type
+        CostType cost_type
+    }
+    Unit {
+        UUID account_id
+        String name
+        String abbreviation
+        Float precision
+    }
+    Discount {
+        UUID account_id
+        String code
+        String name
+        DiscountType type
+        DiscountValueType value_type
+        CurrencyType currency
+        Float value
+        UUID discount_rule_id
+        as_mutable schedule
+        as_mutable validity
+        Float minimum_subtotal
+        Float maximum_discount_amount
+        Integer count
+        Boolean checkout_only
+        Boolean single_use_only
+        ValueType apply_type
+    }
+    DiscountRule {
+        UUID account_id
+        Integer quantity
+        QuantityType quantity_type
+        Integer apply_to_quantity
+    }
+    Item {
+        UUID category_id
+        UUID brand_id
+        UUID account_id
+        UUID address_id
+        UUID policy_id
+        String name
+        String description
+        as_mutable asset_paths
+        UUID unit_id
+        CurrencyType currency
+        Float mrp
+        Float price
+        String sku
+        String gtin
+        Integer stock
+        Float weight
+        as_mutable dimension
+        DateTime expiry_date
+        DateTime manufacturing_date
+        Integer duration
+        String plan_type
+        InventoryStatus status
+        Integer low_stock_threshold
+        StockStatus stock_status
+        Float volumetric_weight
+        Integer delivery_sla
+        Boolean returnable
+        Boolean replaceable
+        Boolean qc_required
+        Integer return_window
+        RefundMode refund_mode
+        Boolean free_shipping
+        Boolean cod_available
+        Boolean is_subscription
+        Float cost_price
+        Float minimum_floor_price
+    }
+    Mapper {
+        UUID from_id
+        String from_type
+        UUID to_id
+        String to_type
+    }
+    CustomAttribute {
+        UUID account_id
+        String name
+        CustomAttributeType type
+        String value
+        JSON specifications
+    }
+    Modifier {
+        UUID account_id
+        String name
+        String display_name
+        ModifierType type
+    }
+    ModifierOptions {
+        UUID modifier_id
+        UUID account_id
+        String name
+        CurrencyType currency
+        Float price
+        as_mutable asset_path
+    }
+    Variant {
+        UUID account_id
+        UUID parent_id
+        String name
+        String description
+    }
+    Variantoptions {
+        UUID variant_id
+        UUID account_id
+        String name
+        String description
+        UUID unit_id
+        CurrencyType currency
+        Float price
+        Float mrp
+        String sku
+        String gtin
+        Integer stock
+        Float weight
+        as_mutable dimension
+        as_mutable asset_paths
+        DateTime expiry_date
+        DateTime manufacturing_date
+        Integer duration
+        InventoryStatus status
+        Integer low_stock_threshold
+        StockStatus stock_status
+        Float volumetric_weight
+        Integer delivery_sla
+        Boolean returnable
+        Boolean replaceable
+        Boolean qc_required
+        Integer return_window
+        RefundMode refund_mode
+        Boolean free_shipping
+        Boolean cod_available
+        Boolean is_subscription
+        Float cost_price
+        Float minimum_floor_price
+    }
+    Brand {
+        UUID account_id
+        String name
+        String logo
+        String banner
+        String description
+    }
+    ProductType {
+        UUID account_id
+        String name
+        String description
+        String code
+    }
+    ValueType {
+        string EXCLUSIVE
+        string INCLUSIVE
+    }
+    DecimalPlaces {
+        string TENTH
+        string HUNDEREDTH
+        string THOUSANDH
+        string ONES
+    }
+    DiscountType {
+        string PRICE
+        string PERCENTAGE
+        string VARIABLE_PRICE
+        string VARIABLE_PERCENTAGE
+    }
+    QuantityType {
+        string EXACT
+        string MINIMUM
+        string BUY_GET
+    }
+    CurrencyType {
+        string INR
+        string USD
+        string GHS
+    }
+    DiscountValueType {
+        string INTRODUCTORY
+        string PROMOTIONAL
+        string COUPON
+    }
+    CustomAttributeType {
+        string TEXT
+        string NUMBER
+        string SELECTION
+        string TOGGLE
+        string MAP
+    }
+    ModifierType {
+        string LIST
+        string TEXT
+    }
+    RefundMode {
+        string ORIGINAL
+        string EXCHANGE
+    }
+    StockStatus {
+        string IN_STOCK
+        string OUT_OF_STOCK
+    }
+    InventoryStatus {
+        string DRAFT
+        string REJECTED
+        string CREATED
+        string ACTIVE
+        string INACTIVE
+    }
+    CostType {
+        string SHIPPING
+        string TAX
+        string PLATFORM_FEE
+    }
+    Misc ||--|| CurrencyType : "currency"
+    Misc ||--|| ValueType : "type"
+    Misc ||--|| CostType : "cost_type"
+    Discount ||--|| DiscountType : "type"
+    Discount ||--|| DiscountValueType : "value_type"
+    Discount ||--|| CurrencyType : "currency"
+    Discount ||--|| ValueType : "apply_type"
+    DiscountRule ||--|| QuantityType : "quantity_type"
+    Item ||--|| CurrencyType : "currency"
+    Item ||--|| InventoryStatus : "status"
+    Item ||--|| StockStatus : "stock_status"
+    Item ||--|| RefundMode : "refund_mode"
+    CustomAttribute ||--|| CustomAttributeType : "type"
+    Modifier ||--|| ModifierType : "type"
+    ModifierOptions ||--|| CurrencyType : "currency"
+    Variantoptions ||--|| CurrencyType : "currency"
+    Variantoptions ||--|| InventoryStatus : "status"
+    Variantoptions ||--|| StockStatus : "stock_status"
+    Variantoptions ||--|| RefundMode : "refund_mode"
+    Item ||--o{ Brand : "brand"
+    Modifier ||--o{ ModifierOptions : "options"
+    ModifierOptions ||--o{ Modifier : "modifier"
+    Variant ||--o{ Variantoptions : "options"
+    Variantoptions ||--o{ Variant : "variant"
+    Brand ||--o{ Item : "items"

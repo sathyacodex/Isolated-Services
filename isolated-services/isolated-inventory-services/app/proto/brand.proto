@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/wrappers.proto";
+
+package brand;
+
+message Brand {
+  string id = 1;
+  string account_id = 2;
+  string name = 3;
+  string logo = 4;
+  string banner = 5;
+  string description = 6;
+  string created_at = 7;
+  string updated_at = 8;
+  string deleted_at = 9;
+  google.protobuf.BoolValue is_active = 10;
+  google.protobuf.Struct metadatas = 11;
+}
+
+message CreateBrandRequest {
+  string account_id = 1;
+  string name = 2;
+  string logo = 3;
+  string banner = 4;
+  string description = 5;
+  google.protobuf.Struct metadatas = 6;
+}
+
+message CreateBrandResponse {
+  Brand brand = 1;
+}
+
+message GetBrandRequest {
+  string id = 1;
+}
+
+message GetBrandResponse {
+  Brand brand = 1;
+}
+
+message FieldFilter {
+  map<string, google.protobuf.Value> fields = 1;          // Normal fields
+  google.protobuf.Struct metadatas = 2;    // Dynamic metadatas
+}
+
+message ListBrandsRequest {
+  FieldFilter search_key = 1;
+  FieldFilter filter = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message ListBrandsResponse {
+  repeated Brand brands = 1;
+  int32 total = 2;        // total records matching filter
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+message UpdateBrandRequest {
+  string id = 1;
+  string name = 2;
+  string logo = 3;
+  string banner = 4;
+  string description = 5;
+  optional bool is_active = 6;
+  google.protobuf.Struct metadatas = 7;
+  string deleted_at = 8;
+}
+
+message UpdateBrandResponse {
+  Brand brand = 1;
+}
+
+message DeleteBrandRequest {
+  string id = 1;
+}
+
+message DeleteBrandResponse {
+  bool success = 1;
+}
+
+service BrandService {
+  rpc CreateBrand (CreateBrandRequest) returns (CreateBrandResponse);
+  rpc GetBrand (GetBrandRequest) returns (GetBrandResponse);
+  rpc ListBrands (ListBrandsRequest) returns (ListBrandsResponse);
+  rpc UpdateBrand (UpdateBrandRequest) returns (UpdateBrandResponse);
+  rpc DeleteBrand (DeleteBrandRequest) returns (DeleteBrandResponse);
+}

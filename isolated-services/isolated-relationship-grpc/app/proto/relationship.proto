@@ -1,0 +1,699 @@
+syntax = "proto3";
+
+package relationship;
+
+// Relationship service definition
+service RelationshipService {
+    // CRUD Operations
+    rpc CreateRelationship(CreateRelationshipRequest) returns (Relationship);
+    rpc GetRelationship(GetRelationshipRequest) returns (Relationship);
+    rpc UpdateRelationship(UpdateRelationshipRequest) returns (Relationship);
+    rpc DeleteRelationship(DeleteRelationshipRequest) returns (DeleteRelationshipResponse);
+    rpc ListRelationships(ListRelationshipsRequest) returns (ListRelationshipsResponse);
+    
+    // Batch Operations
+    rpc BatchCreateRelationships(BatchCreateRelationshipsRequest) returns (BatchCreateRelationshipsResponse);
+    rpc BatchDeleteRelationships(BatchDeleteRelationshipsRequest) returns (BatchDeleteRelationshipsResponse);
+    
+    // Query Operations
+    rpc FindRelationships(FindRelationshipsRequest) returns (FindRelationshipsResponse);
+    rpc GetEntityRelationships(GetEntityRelationshipsRequest) returns (GetEntityRelationshipsResponse);
+    
+    // Path and Graph Operations
+    rpc FindPath(FindPathRequest) returns (FindPathResponse);
+    rpc FindShortestPath(FindShortestPathRequest) returns (FindShortestPathResponse);
+    rpc FindAllPaths(FindAllPathsRequest) returns (FindAllPathsResponse);
+    
+    // Aggregation Operations
+    rpc CountRelationships(CountRelationshipsRequest) returns (CountRelationshipsResponse);
+    rpc GetRelationshipStats(GetRelationshipStatsRequest) returns (GetRelationshipStatsResponse);
+    rpc GetEntityDegrees(GetEntityDegreesRequest) returns (GetEntityDegreesResponse);
+    
+    // Visualization
+    rpc GetGraphForVisualization(GraphVisualizationRequest) returns (GraphVisualizationResponse);
+    
+    // Entity CRUD Operations
+    rpc CreateEntity(CreateEntityRequest) returns (Entity);
+    rpc GetEntity(GetEntityRequest) returns (Entity);
+    rpc UpdateEntity(UpdateEntityRequest) returns (Entity);
+    rpc DeleteEntity(DeleteEntityRequest) returns (DeleteEntityResponse);
+    rpc ListEntities(ListEntitiesRequest) returns (ListEntitiesResponse);
+
+    // Pattern Matching
+    rpc PatternMatch(PatternMatchRequest) returns (PatternMatchResponse);
+    rpc RecommendEntities(RecommendEntitiesRequest) returns (RecommendEntitiesResponse);
+    
+    // Stream Operations
+    rpc StreamRelationships(StreamRelationshipsRequest) returns (stream Relationship);
+    rpc StreamNodeRelationships(StreamNodeRelationshipsRequest) returns (stream Relationship);
+    
+    // Lock Management
+    rpc CheckLockStatus(CheckLockStatusRequest) returns (CheckLockStatusResponse);
+    rpc ForceUnlock(ForceUnlockRequest) returns (ForceUnlockResponse);
+
+    rpc GetRelationshipWithNodes(GetRelationshipWithNodesRequest) returns (GetRelationshipWithNodesResponse);
+    rpc DeleteRelationshipWithNodes(DeleteRelationshipRequest) returns (DeleteRelationshipResponse);
+    rpc GetNode(GetNodeRequest) returns (GetNodeResponse);
+    rpc GetNodeRelationships(GetNodeRelationshipsRequest) returns (GetNodeRelationshipsResponse);
+    rpc UpdateNodeMetadata(UpdateNodeMetadataRequest) returns (UpdateNodeMetadataResponse);
+    rpc GetNodeWithMetadata(GetNodeWithMetadataRequest) returns (GetNodeWithMetadataResponse);
+}
+
+// Core message types
+message Entity {
+    string id = 1;
+    string type = 2;  // Table/collection name (user, post, comment, etc.)
+    map<string, string> metadata = 3;  // Additional entity info if needed
+}
+
+message Relationship {
+    string id = 1;
+    string source_id = 2;
+    string source_type = 3;
+    string target_id = 4;
+    string target_type = 5;
+    string relationship_type = 6;  // LIKE, FOLLOW, FRIEND, etc.
+    map<string, string> metadata = 7;  // Relationship metadata
+    
+    map<string, string> source_metadata = 12;  // Metadata about the source at relationship time
+    map<string, string> target_metadata = 13;  // Metadata about the target at relationship time
+    
+    int64 created_at = 8;  // Unix timestamp
+    int64 updated_at = 9;  // Unix timestamp
+    string lock_status = 10;  // LOCKED, UNLOCKED, PERMANENT
+    int32 strength = 11;  // Optional weight/strength of relationship (1-100)
+}
+
+message CreateRelationshipRequest {
+    string source_id = 1;
+    string source_type = 2;
+    string target_id = 3;
+    string target_type = 4;
+    string relationship_type = 5;
+    map<string, string> metadata = 6;
+    int32 strength = 7;
+    
+    map<string, string> source_metadata = 8;
+    map<string, string> target_metadata = 9;
+}
+
+message GetRelationshipRequest {
+    string id = 1;
+}
+
+message UpdateRelationshipRequest {
+    string id = 1;
+    map<string, string> metadata = 2;
+    int32 strength = 3;
+    
+    map<string, string> source_metadata = 4;
+    map<string, string> target_metadata = 5;
+}
+
+message DeleteRelationshipRequest {
+    string id = 1;
+    bool force = 2;  // Force delete even if locked
+}
+
+message DeleteRelationshipResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+message ListRelationshipsRequest {
+    int32 page = 1;
+    int32 page_size = 2;
+    map<string, string> filters = 3;
+}
+
+message ListRelationshipsResponse {
+    repeated Relationship relationships = 1;
+    int32 total = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+message BatchCreateRelationshipsRequest {
+    repeated CreateRelationshipRequest relationships = 1;
+    bool skip_locked_check = 2;  // Skip lock validation for batch
+}
+
+message BatchCreateRelationshipsResponse {
+    repeated Relationship relationships = 1;
+    repeated string failed_ids = 2;
+    int32 success_count = 3;
+}
+
+message BatchDeleteRelationshipsRequest {
+    repeated string ids = 1;
+    bool force = 2;
+}
+
+message BatchDeleteRelationshipsResponse {
+    int32 deleted_count = 1;
+    repeated string failed_ids = 2;
+}
+
+message FindRelationshipsRequest {
+    string source_id = 1;
+    string source_type = 2;
+    string target_id = 3;
+    string target_type = 4;
+    string relationship_type = 5;
+    map<string, string> metadata_filters = 6;
+    int32 limit = 7;
+    int32 offset = 8;
+    int32 min_strength = 9;
+    int32 max_strength = 10;
+    string lock_status = 13;
+}
+
+message FindRelationshipsResponse {
+    repeated Relationship relationships = 1;
+    int32 total = 2;
+}
+
+message GetEntityRelationshipsRequest {
+    string entity_id = 1;
+    string entity_type = 2;
+    string direction = 3;  // OUTGOING, INCOMING, BOTH
+    repeated string relationship_types = 4;
+    int32 limit = 6;
+    int32 offset = 7;
+    int32 min_strength = 8;
+    int32 max_strength = 9;
+    string lock_status = 10;
+}
+
+message GetEntityRelationshipsResponse {
+    repeated Relationship relationships = 1;
+    map<string, int32> type_counts = 2;
+    int32 total = 3;
+}
+
+// Path operations
+message FindPathRequest {
+    string source_id = 1;
+    string source_type = 2;
+    string target_id = 3;
+    string target_type = 4;
+    repeated string relationship_types = 5;
+    int32 max_depth = 6;
+    string direction = 7;  // OUTGOING, INCOMING, BOTH
+    string algorithm = 8;  // BFS, DIJKSTRA, A_STAR
+    string weight_property = 9;
+}
+
+message Path {
+    repeated string node_ids = 1;
+    repeated string node_types = 2;
+    repeated Relationship relationships = 3;
+    int32 length = 4;
+    float weight = 5;
+    map<string, string> node_properties = 6;
+}
+
+message FindPathResponse {
+    Path path = 1;
+    bool found = 2;
+    string message = 3;
+}
+
+message FindShortestPathRequest {
+    string source_id = 1;
+    string source_type = 2;
+    string target_id = 3;
+    string target_type = 4;
+    repeated string relationship_types = 5;
+    int32 max_depth = 6;
+    string algorithm = 7;  // BFS, DIJKSTRA, A_STAR
+    string weight_property = 8;
+}
+
+message FindShortestPathResponse {
+    Path path = 1;
+    int32 cost = 2;
+    bool found = 3;
+    string message = 4;
+}
+
+message FindAllPathsRequest {
+    string source_id = 1;
+    string source_type = 2;
+    string target_id = 3;
+    string target_type = 4;
+    repeated string relationship_types = 5;
+    int32 max_depth = 6;
+    int32 limit = 7;
+    string direction = 8;
+}
+
+message FindAllPathsResponse {
+    repeated Path paths = 1;
+    int32 total = 2;
+    Entity source = 3;
+    Entity target = 4;
+}
+
+// Aggregation operations
+message CountRelationshipsRequest {
+    string source_id = 1;
+    string source_type = 2;
+    string target_id = 3;
+    string target_type = 4;
+    string relationship_type = 5;
+    map<string, string> filters = 6;
+    string time_range = 7;  // LAST_HOUR, LAST_DAY, LAST_WEEK, LAST_MONTH
+}
+
+message CountRelationshipsResponse {
+    int64 count = 1;
+    map<string, int64> type_breakdown = 2;
+    map<string, int64> source_breakdown = 3;
+    map<string, int64> target_breakdown = 4;
+}
+
+message TimeSeriesPoint {
+    string timestamp = 1;
+    int64 count = 2;
+    string label = 3;
+}
+
+message GetRelationshipStatsRequest {
+    string relationship_type = 1;
+    string time_range = 2;  // LAST_HOUR, LAST_DAY, LAST_WEEK, LAST_MONTH
+    string group_by = 3;  // HOUR, DAY, WEEK, MONTH
+    repeated string source_types = 4;
+    repeated string target_types = 5;
+}
+
+message GetRelationshipStatsResponse {
+    int64 total_count = 1;
+    map<string, int64> type_breakdown = 2;
+    repeated TimeSeriesPoint time_series = 3;
+    map<string, int64> top_sources = 4;
+    map<string, int64> top_targets = 5;
+    double avg_strength = 6;
+    int32 min_strength = 7;
+    int32 max_strength = 8;
+    int64 locked_count = 9;
+    int64 unlocked_count = 10;
+    int64 permanent_count = 11;
+}
+
+message GetEntityDegreesRequest {
+    string entity_id = 1;
+    string entity_type = 2;
+    repeated string relationship_types = 3;
+    string direction = 4;  // OUTGOING, INCOMING, BOTH
+    bool normalize = 5;
+}
+
+message GetEntityDegreesResponse {
+    string entity_id = 1;
+    string entity_type = 2;
+    map<string, int32> out_degrees = 3;  // relationship_type -> count
+    map<string, int32> in_degrees = 4;
+    int32 total_degree = 5;
+    float degree_centrality = 6;
+}
+
+// Pattern matching
+message PatternMatchRequest {
+    string pattern = 1;  // Cypher pattern like "(user)-[:LIKES]->(post)"
+    map<string, string> params = 2;
+    int32 limit = 3;
+    repeated string return_fields = 4;
+}
+
+message PatternMatchResult {
+    map<string, string> data = 1;
+}
+
+message PatternMatchResponse {
+    repeated PatternMatchResult results = 1;
+    int32 count = 2;
+    double execution_time_ms = 3;
+}
+
+message RecommendEntitiesRequest {
+    string entity_id = 1;
+    string entity_type = 2;
+    string target_entity_type = 3;
+    string based_on_relationship = 4;
+    string recommendation_type = 5;  // COLLABORATIVE, CONTENT_BASED, HYBRID
+    int32 limit = 6;
+    map<string, string> filters = 7;
+    bool exclude_already_connected = 8;
+    float min_score = 9;
+}
+
+message EntityRecommendation {
+    string entity_id = 1;
+    string entity_type = 2;
+    float score = 3;
+    repeated string reasons = 4;
+    map<string, string> metadata = 5;
+    float confidence = 6;
+}
+
+message RecommendEntitiesResponse {
+    repeated EntityRecommendation recommendations = 1;
+    int32 total_found = 2;
+    Entity based_on = 3;
+    string recommendation_type = 4;
+}
+
+// Streaming
+message StreamRelationshipsRequest {
+    string relationship_type = 1;
+    int64 since_timestamp = 2;
+    map<string, string> filters = 3;
+    int32 batch_size = 4;
+}
+
+message StreamNodeRelationshipsRequest {
+    string node_id = 1;
+    string node_type = 2;
+    int64 since_timestamp = 3;
+    repeated string relationship_types = 4;
+}
+
+message RelationshipEvent {
+    string event_type = 1;  // CREATED, UPDATED, DELETED
+    Relationship relationship = 2;
+    int64 timestamp = 3;
+    int64 sequence = 4;
+}
+
+// Lock management
+message CheckLockStatusRequest {
+    string source_id = 1;
+    string source_type = 2;
+    string target_id = 3;
+    string target_type = 4;
+    string relationship_type = 5;
+}
+
+message CheckLockStatusResponse {
+    bool is_locked = 1;
+    string lock_type = 2;  // GLOBAL, INDIVIDUAL, PATTERN, NONE
+    string lock_status = 3;
+    string locked_since = 4;
+    string locked_until = 5;
+    string locked_by = 6;
+    string message = 7;
+    bool can_override = 8;
+}
+
+message ForceUnlockRequest {
+    string id = 1;
+    string admin_key = 2;  // Admin override key from env
+}
+
+message ForceUnlockResponse {
+    bool success = 1;
+    string message = 2;
+    string unlocked_by = 3;
+    string unlocked_at = 4;
+    Relationship relationship = 5;
+}
+
+// Health and monitoring
+message HealthStatusRequest {
+    string service = 1;
+}
+
+message HealthStatusResponse {
+    string status = 1;  // healthy, degraded, down
+    string version = 2;
+    int64 timestamp = 3;
+    map<string, bool> dependencies = 4;
+    string message = 5;
+}
+
+message MetricsRequest {
+    string time_range = 1;
+}
+
+message MetricsResponse {
+    int64 total_relationships = 1;
+    int64 locked_relationships = 2;
+    map<string, int64> relationships_by_type = 3;
+    int32 active_connections = 4;
+    int64 request_count = 5;
+    int64 error_count = 6;
+    double average_response_time_ms = 7;
+    int64 uptime_seconds = 8;
+}
+
+// Graph analytics
+message GraphMetricsRequest {
+    bool detailed = 1;
+}
+
+message GraphMetricsResponse {
+    int64 node_count = 1;
+    int64 relationship_count = 2;
+    float density = 3;
+    float avg_degree = 4;
+    int32 diameter = 5;
+    float clustering_coefficient = 6;
+}
+
+message CentralityRequest {
+    string entity_id = 1;
+    string entity_type = 2;
+    repeated string centrality_types = 3;  // degree, betweenness, closeness, eigenvector
+}
+
+message CentralityResponse {
+    string entity_id = 1;
+    string entity_type = 2;
+    float degree_centrality = 3;
+    float betweenness_centrality = 4;
+    float closeness_centrality = 5;
+    float eigenvector_centrality = 6;
+}
+
+message CommunityRequest {
+    string algorithm = 1;  // louvain, label_propagation, etc.
+    int32 min_community_size = 2;
+}
+
+message Community {
+    string community_id = 1;
+    repeated Entity members = 2;
+    int32 size = 3;
+    float density = 4;
+}
+
+message CommunityResponse {
+    repeated Community communities = 1;
+    int32 total_communities = 2;
+    string algorithm = 3;
+}
+
+// Import/Export
+message ExportRequest {
+    repeated string relationship_types = 1;
+    repeated string source_types = 2;
+    repeated string target_types = 3;
+    string time_range = 4;
+    string format = 5;  // json, csv, ndjson
+    bool include_metadata = 6;
+}
+
+message ExportResponse {
+    string export_id = 1;
+    string status = 2;
+    string download_url = 3;
+    int64 record_count = 4;
+    int64 file_size = 5;
+    int64 expires_at = 6;
+}
+
+message ImportRequest {
+    string format = 1;  // json, csv, ndjson
+    string strategy = 2;  // create, merge, replace
+    bool skip_locked_check = 3;
+    bool dry_run = 4;
+}
+
+message ImportResponse {
+    string import_id = 1;
+    string status = 2;
+    int64 records_processed = 3;
+    int64 records_created = 4;
+    int64 records_updated = 5;
+    int64 records_failed = 6;
+    repeated string errors = 7;
+}
+
+// Advanced query
+message AdvancedQueryRequest {
+    string query = 1;
+    map<string, string> params = 2;
+    int32 timeout_seconds = 3;
+    bool read_only = 4;
+}
+
+message AdvancedQueryResult {
+    map<string, string> row = 1;
+}
+
+message AdvancedQueryResponse {
+    repeated AdvancedQueryResult results = 1;
+    map<string, string> summary = 2;
+    double execution_time_ms = 3;
+}
+
+// ==================== Entity CRUD Messages ====================
+
+message CreateEntityRequest {
+    string id = 1;
+    string type = 2;  // e.g., "user", "post", "profile"
+    map<string, string> metadata = 3;
+}
+
+message GetEntityRequest {
+    string id = 1;
+    string type = 2;
+}
+
+message UpdateEntityRequest {
+    string id = 1;
+    string type = 2;
+    map<string, string> metadata = 3;
+}
+
+message DeleteEntityRequest {
+    string id = 1;
+    string type = 2;
+    bool force = 3;  // Force delete even if has relationships
+}
+
+message DeleteEntityResponse {
+    bool success = 1;
+    string message = 2;
+    int32 relationships_deleted = 3;  // Number of relationships also deleted
+}
+
+message ListEntitiesRequest {
+    string type = 1;  // Filter by type
+    int32 page = 2;
+    int32 page_size = 3;
+    map<string, string> filters = 4;
+}
+
+message ListEntitiesResponse {
+    repeated Entity entities = 1;
+    int32 total = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+// ==================== Visualization Messages ====================
+
+message GraphVisualizationRequest {
+    string center_node_id = 1;
+    string center_node_type = 2;
+    int32 depth = 3;  // How deep to traverse (default 2)
+    int32 limit = 4;  // Max nodes to return (default 50)
+    repeated string relationship_types = 5;  // Filter by relationship types
+    bool include_isolated_nodes = 6;  // Include nodes with no relationships
+}
+
+message VisualizationNode {
+    string id = 1;
+    string type = 2;
+    repeated string labels = 3;
+    map<string, string> properties = 4;
+    // For visualization libraries
+    int32 size = 5;  // Node size (based on degree)
+    string color = 6;  // Color based on type
+    map<string, double> metrics = 7;  // centrality, etc.
+}
+
+message VisualizationLink {
+    string id = 1;
+    string source = 2;  // source node id
+    string target = 3;  // target node id
+    string type = 4;  // relationship type
+    string relationship_type = 5;
+    map<string, string> properties = 6;
+    int32 strength = 7;  // Relationship strength
+    int32 width = 8;  // For visualization
+}
+
+message GraphVisualizationResponse {
+    repeated VisualizationNode nodes = 1;
+    repeated VisualizationLink links = 2;
+    int32 total_nodes = 3;
+    int32 total_links = 4;
+    map<string, int32> node_type_counts = 5;
+    map<string, int32> relationship_type_counts = 6;
+    GraphMetadata metadata = 7;
+}
+
+message GraphMetadata {
+    double density = 1;
+    int32 diameter = 2;
+    double avg_degree = 3;
+    int32 connected_components = 4;
+}
+
+message GetRelationshipWithNodesRequest {
+    string id = 1;
+}
+
+message GetRelationshipWithNodesResponse {
+    Relationship relationship = 1;
+    Entity source = 2;
+    Entity target = 3;
+}
+
+message GetNodeRequest {
+    string node_id = 1;
+    string node_type = 2;
+}
+
+message GetNodeResponse {
+    VisualizationNode node = 1;
+}
+
+message GetNodeRelationshipsRequest {
+    string node_id = 1;
+    string node_type = 2;
+    string direction = 3;  // OUTGOING, INCOMING, BOTH
+    repeated string relationship_types = 4;
+    int32 depth = 5;
+}
+
+message GetNodeRelationshipsResponse {
+    VisualizationNode node = 1;
+    repeated Relationship outgoing_relationships = 2;
+    repeated Relationship incoming_relationships = 3;
+    int32 total_outgoing = 4;
+    int32 total_incoming = 5;
+}
+
+message UpdateNodeMetadataRequest {
+    string node_id = 1;
+    string node_type = 2;
+    map<string, string> metadata = 3;
+}
+
+message UpdateNodeMetadataResponse {
+    VisualizationNode node = 1;
+}
+
+message GetNodeWithMetadataRequest {
+    string node_id = 1;
+    string node_type = 2;
+}
+
+message GetNodeWithMetadataResponse {
+    VisualizationNode node = 1;
+    map<string, string> parsed_metadata = 2;
+}

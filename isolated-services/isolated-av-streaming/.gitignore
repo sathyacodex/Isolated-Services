@@ -1,0 +1,42 @@
+# ===== Node =====
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+
+# ===== Environment =====
+.env
+.env.*
+*.local
+
+# ===== Certificates / Secrets =====
+certs/
+*.pem
+*.key
+*.crt
+
+# ===== Build / Cache =====
+dist/
+build/
+.cache/
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Editor =====
+.vscode/
+.idea/
+*.swp
+
+# ===== Media / Recordings =====
+*.webm
+*.mp4
+recordings/
+
+# ===== Logs =====
+logs/
+*.log
+
+# Ignore nested isolated services folder

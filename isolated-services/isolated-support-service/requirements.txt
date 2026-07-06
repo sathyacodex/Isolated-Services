@@ -1,0 +1,12 @@
+grpcio==1.76.0
+grpcio-tools==1.76.0
+protobuf==6.33.2
+SQLAlchemy==2.0.38
+# psycopg2
+psycopg2-binary==2.9.9
+watchdog
+aiokafka==0.12.0
+redis==5.0.1
+watchfiles
+alembic==1.17.2
+boto3==1.42.2

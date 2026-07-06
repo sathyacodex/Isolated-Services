@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package address;
+
+import "google/protobuf/struct.proto";
+
+message Address {
+  string account_id = 1;
+  string title = 2;
+  string nickname = 3;
+  string address = 4;
+  string address_type = 5;
+  string city = 6;
+  string state = 7;
+  string zip_code = 8;
+  google.protobuf.Struct coordinates = 9;
+  string landmark = 10;
+  bool is_primary = 11;
+  string phone_number = 12;
+  string country_code = 13;
+  string id = 14;
+  google.protobuf.Struct metadatas = 15;
+}
+
+message BaseAddress {
+  string id = 1;
+  google.protobuf.Struct metadatas = 2;   // JSON string
+  string created_at = 3;
+  string updated_at = 4;
+  string deleted_at = 5;
+  bool is_active = 6;
+
+  string account_id = 7;
+  string title = 8;
+  string nickname = 9;
+  string address = 10;
+  string address_type = 11;
+  string city = 12;
+  string state = 13;
+  string zip_code = 14;
+  google.protobuf.Struct coordinates = 15;
+  string landmark = 16;
+  bool is_primary = 17;
+  string phone_number = 18;
+  string country_code = 19;
+}
+
+
+message CreateAddressResponse {
+  oneof result {
+    BaseAddress data = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct meta_data = 2;    // Dynamic meta_data
+}
+
+message ListAddressRequest {
+  FieldFilter search_key = 1;
+  FieldFilter filter = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message AddressListResponse {
+  repeated BaseAddress data = 1;
+  int32 total = 2;        // total records matching filter
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+message ErrorDetail {
+  string field = 1;
+  string message = 2;
+  string type = 3;
+}
+
+message ErrorResponse {
+  string status = 1;
+
+  oneof body {
+    string message = 2;                 // For simple errors
+    google.protobuf.Struct errors = 3;  // For Pydantic / validation errors
+  }
+}
+
+service AddressService {
+  rpc Create(Address) returns (CreateAddressResponse);
+  rpc Read(Address) returns (CreateAddressResponse);
+  rpc List(ListAddressRequest) returns (AddressListResponse);
+  rpc Update(Address) returns (CreateAddressResponse);
+  rpc Delete(Address) returns (ErrorResponse);
+}

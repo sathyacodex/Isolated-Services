@@ -1,0 +1,59 @@
+x-mongo-config: &mongo-env
+  MONGO_URI: "${MONGO_URI:-mongodb://mongodb:27017}"
+  MONGO_DB: "${MONGO_DB:-knowledge_base}"
+
+x-general-config: &general-env
+  APP_NAME: "${APP_NAME}"
+  ENVIRONMENT: "${ENVIRONMENT}"
+
+services:
+
+  mongodb:
+    image: mongo:7.0
+    environment:
+      MONGO_INITDB_DB: "${MONGO_DB:-knowledge_base}"
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - isolated-knowledge-base-grpc
+
+  isolated-knowledge-base-grpc:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    ports:
+        - "50061:50061"
+    volumes:
+      - .:/app
+    depends_on:
+      - mongodb
+    environment:
+      <<: 
+        - *mongo-env
+        - *general-env
+    restart: always
+    networks:
+      - isolated-knowledge-base-grpc
+
+  mongo-express:
+    image: mongo-express
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_SERVER: "${ME_CONFIG_MONGODB_SERVER:-mongodb}"
+      ME_CONFIG_MONGODB_PORT: "${ME_CONFIG_MONGODB_PORT:-27017}"
+      ME_CONFIG_BASICAUTH_USERNAME: "${ME_CONFIG_BASICAUTH_USERNAME:-admin}"
+      ME_CONFIG_BASICAUTH_PASSWORD: "${ME_CONFIG_BASICAUTH_PASSWORD:-pass}"
+    depends_on:
+      - mongodb
+    networks:
+      - isolated-knowledge-base-grpc
+
+volumes:
+  mongo_data:
+
+networks:
+  isolated-knowledge-base-grpc:
+    driver: bridge

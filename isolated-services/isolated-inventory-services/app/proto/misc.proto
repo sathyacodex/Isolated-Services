@@ -1,0 +1,101 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+
+package misc;
+
+
+
+message Misc {
+  string id = 1;
+  string account_id = 2;
+  string name = 3;
+  string value = 4;
+  string type = 5;
+  string created_at = 6;
+  string updated_at = 7;
+  string deleted_at = 8;
+  bool is_active = 9;
+  google.protobuf.Struct metadatas = 10;
+  string currency = 11;
+  string cost_type = 12;
+}
+
+message CreateMiscRequest {
+  string account_id = 1;
+  string name = 2;
+  string value = 3;
+  string type = 4;
+  google.protobuf.Struct metadatas = 5;
+  string currency = 6;
+  string cost_type = 7;
+}
+
+message UpdateMiscRequest {
+  string id = 1;
+  string name = 2;
+  string value = 3;
+  string type = 4;
+  bool is_active = 5;
+  google.protobuf.Struct metadatas = 6;
+  string currency = 7;
+  string cost_type = 8;
+}
+
+message GetMiscRequest {
+  string id = 1;
+}
+
+message DeleteMiscRequest {
+  string id = 1;
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct metadatas = 2;    // Dynamic metadatas
+}
+
+message ListMiscRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+
+}
+
+message MiscResponse {
+  string id = 1;
+  string account_id = 2;
+  string name = 3;
+  string value = 4;
+  string type = 5;
+  string created_at = 6;
+  string updated_at = 7;
+  string deleted_at = 8;
+  bool is_active = 9;
+  google.protobuf.Struct metadatas = 10;
+  string currency = 11;
+  string cost_type = 12;
+}
+
+message ListMiscResponse {
+  repeated MiscResponse  items = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+
+
+message DeleteMiscResponse {
+    bool success = 1;
+}
+
+service MiscService {
+  rpc CreateMisc(CreateMiscRequest) returns (MiscResponse);
+  rpc GetMisc(GetMiscRequest) returns (MiscResponse);
+  rpc UpdateMisc(UpdateMiscRequest) returns (MiscResponse);
+  rpc DeleteMisc(DeleteMiscRequest) returns (DeleteMiscResponse);
+  rpc ListMisc(ListMiscRequest) returns (ListMiscResponse);
+}

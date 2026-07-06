@@ -1,0 +1,25 @@
+---
+title: Isolated Log Grpc
+displayMode: compact
+config:
+    theme: neutral
+    er:
+        layoutDirection: TB
+        diagramPadding: 30
+        nodeSpacing: 70
+        rankSpacing: 90
+        useMaxWidth: true
+    layout: elk
+    elk:
+        mergeEdges: true
+        nodePlacementStrategy: LINEAR_SEGMENTS
+    look: handDrawn
+---
+%% SERVICE: isolated-log-grpc
+erDiagram
+    LogSeverity {
+        string INFO
+        string WARN
+        string ERROR
+        string DEBUG
+    }

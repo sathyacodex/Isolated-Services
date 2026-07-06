@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/wrappers.proto";
+import "variant_options.proto";
+
+package variant;
+
+
+message Variant {
+  string id = 1;
+  string account_id = 2;
+  string parent_id = 3;
+  string name = 4;
+  string description = 5;
+  string created_at = 6;
+  string updated_at = 7;
+  string deleted_at = 8;
+  bool is_active = 9;
+  google.protobuf.Struct metadatas = 10;
+}
+
+// Reuse variant_options.CreateVariantoptionsRequest; variant_id is set server-side to the new variant.
+message CreateVariantRequest {
+  string account_id = 1;
+  string parent_id = 2;
+  string name = 3;
+  string description = 4;
+  google.protobuf.Struct metadatas = 5;
+  repeated variantoptions.CreateVariantoptionsRequest variant_options = 6;
+}
+
+message UpdateVariantRequest {
+  string id = 1;
+  string account_id = 2;
+  string parent_id = 3;
+  string name = 4;
+  string description = 5;
+  google.protobuf.BoolValue is_active = 6;
+  google.protobuf.Struct metadatas = 7;
+  string deleted_at = 8;
+  // Options with id = update existing; options without id = create new for this variant.
+  repeated variantoptions.UpdateVariantoptionsRequest variant_options = 9;
+}
+
+message GetVariantRequest {
+  string id = 1;
+}
+
+message DeleteVariantRequest {
+  string id = 1;
+
+}
+
+message FieldFilter {
+  map<string, string> fields = 1;        // Normal fields
+  google.protobuf.Struct meta_data = 2;  // Dynamic meta_data
+
+}
+
+message ListVariantRequest {
+   FieldFilter search_key = 1;
+   FieldFilter filter = 2;
+   int32 page = 3;
+   int32 page_size= 4;
+
+}
+
+// Variant object with options array (options = variant option records for this variant).
+message VariantResponse {
+  string id = 1;
+  string account_id = 2;
+  string parent_id = 3;
+  string name = 4;
+  string description = 5;
+  string created_at = 6;
+  string updated_at = 7;
+  string deleted_at = 8;
+  google.protobuf.BoolValue is_active = 9;
+  google.protobuf.Struct metadatas = 10;
+  repeated variantoptions.VariantoptionsResponse options = 11;
+  repeated VariantResponse child_variants = 12;  // Child variants nested under parent
+}
+
+message ListVariantResponse {
+  repeated VariantResponse items = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+
+
+}
+
+
+message DeleteVariantResponse {
+  bool success = 1;
+}
+
+
+service VariantService {
+  rpc CreateVariant(CreateVariantRequest) returns (VariantResponse);
+  rpc GetVarinat(GetVariantRequest) returns (VariantResponse);
+  rpc UpdateVariant(UpdateVariantRequest) returns (VariantResponse);
+  rpc DeleteVariant(DeleteVariantRequest) returns (DeleteVariantResponse);
+  rpc ListVariant(ListVariantRequest) returns (ListVariantResponse);
+  
+}

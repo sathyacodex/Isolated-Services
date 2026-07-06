@@ -1,0 +1,21 @@
+version: "3.9"
+
+services:
+  av-streaming:
+    build: .
+    container_name: isolated-av-streaming
+    restart: unless-stopped
+
+    ports:
+      # HTTPS + WebSocket (your server)
+      - "3000:3000"
+
+      # mediasoup RTP UDP range
+      - "40000-40100:40000-40100/udp"
+
+    volumes:
+      # mount certs so you can regenerate without rebuild
+      - ./server/certs:/app/server/certs:ro
+
+    environment:
+      NODE_ENV: production

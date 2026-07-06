@@ -1,0 +1,102 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <!-- <title>Meet Clone (mediasoup)</title> -->
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+</head>
+
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span>Meet</span>
+        <button id="btnInfo" class="btn">Info</button>
+
+        <!-- <span id="roomPill" class="pill">room: default</span> -->
+      </div>
+      <div class="top-actions">
+        <button id="btnInvite" class="btn">Copy invite</button>
+        <button id="btnToggleChat" class="btn">Chat</button>
+        <!-- <button id="btnJoin" class="btn">Join</button> -->
+        <button id="btnLeave" class="btn btn-danger">Leave</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="stage">
+        <div class="stage-title">
+          <span>Stage</span>
+          <span id="stageInfo" class="pill">click a tile to pin</span>
+        </div>
+
+        <div class="stageVideoWrap">
+          <video id="stageVideo" autoplay playsinline muted></video>
+          <div class="badge">
+            <span id="stageName" class="tag">You</span>
+            <span id="stageTag" class="tag">camera</span>
+          </div>
+        </div>
+
+        <!-- <div class="hint">Tip: open the same URL in another tab to test multi-user locally.</div> -->
+      </div>
+
+      <div class="side">
+        <div class="gridTitle">
+          <span>Participants</span>
+          <span id="countPill" class="pill">0</span>
+        </div>
+
+        <div id="tiles" class="grid"></div>
+      </div>
+
+      <!-- Chat panel -->
+      <div id="chatPanel" class="chat-panel">
+        <div class="chat-header">Chat</div>
+        <div id="chatList" class="chat-list"></div>
+        <div class="chat-form">
+          <input id="chatInput" class="chat-input" placeholder="Type a message and press Enter" />
+          <button id="chatSend" class="btn">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottombar">
+      <button id="btnMute" class="btn btn-round" title="Mute / Unmute"><i class="fa-solid fa-microphone"></i></button>
+      <button id="btnCam" class="btn btn-round" title="Camera On/Off"><i class="fa-solid fa-video"></i></button>
+      <button id="btnFlipCam" class="btn btn-round" title="Flip Camera"><i class="fa-solid fa-rotate-right"></i></button>
+      <button id="btnShareToggle" class="btn btn-round" title="Share Screen"><i class="fa-solid fa-display"></i></button>
+
+      <button id="btnRecToggle" class="btn btn-round" title="Start Recording"><i class="fa-solid fa-circle-dot"></i></button>
+
+
+    </div>
+  </div>
+
+  <pre id="log"></pre>
+
+  <!-- <script type="module" src="/client.js"></script> -->
+
+  <script src="/app-config.js"></script>
+  <script type="module" src="/boot.js"></script>
+  
+
+  <div id="infoOverlay" class="info-overlay">
+    <div class="info-header">
+      <div class="info-title">Info & Stats</div>
+      <button id="btnInfoClose" class="btn btn-danger"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div id="infoBody" class="info-body"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+</body>
+
+</html>

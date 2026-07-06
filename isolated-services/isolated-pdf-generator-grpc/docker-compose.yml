@@ -1,0 +1,128 @@
+x-postgres-config: &postgres-env
+  POSTGRES_DB: "${POSTGRES_DB}"
+  POSTGRES_USER: "${POSTGRES_USER}"
+  POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+  POSTGRES_HOST: "${POSTGRES_HOST}"
+  POSTGRES_PORT: "${POSTGRES_PORT}"
+  PGADMIN_DEFAULT_EMAIL: "${PGADMIN_DEFAULT_EMAIL}"
+  PGADMIN_DEFAULT_PASSWORD: "${PGADMIN_DEFAULT_PASSWORD}"
+
+x-general-config: &general-env
+  APP_NAME: "${APP_NAME:-notification-service}"
+  ENVIRONMENT: "${ENVIRONMENT:-development}"
+  BATCH_UPDATE_INTERVAL: "${BATCH_UPDATE_INTERVAL:-5}"
+  BATCH_UPDATE_SIZE: "${BATCH_UPDATE_SIZE:-1000}"
+
+x-kafka-config: &kafka-env
+  KAFKA_HOST: "${KAFKA_HOST:-kafka}"
+  KAFKA_PORT: "${KAFKA_PORT:-9092}"
+  PDF_REQUEST_TOPIC: "${PDF_REQUEST_TOPIC:-pdf.request}"
+  PDF_RESPONSE_TOPIC: "${PDF_RESPONSE_TOPIC:-pdf.response}"
+  PDF_CONSUMER_GROUP: "${PDF_CONSUMER_GROUP:-pdf-generator-group}"
+
+x-aws-config: &aws-env
+  CLIENT_ID: "${CLIENT_ID}"
+  CLIENT_SECRET: "${CLIENT_SECRET}"
+  AWS_REGION: "${AWS_REGION}"
+  S3_ACCESS_KEY_ID: "${STOR_ACCESS_KEY_ID}"
+  S3_SECRET_ACCESS_KEY: "${STOR_SECRET_ACCESS_KEY}"
+  S3_REGION: "${STOR_REGION}"
+  AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID}"
+  AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY}"
+  S3_BUCKET: "${STOR_BUCKET}"
+  S3_USERS_FOLDER: "${S3_USERS_FOLDER}"
+  S3_PUBLIC_FOLDER: "${S3_PUBLIC_FOLDER}"
+
+x-cognito-config: &cognito-env
+  COGNITO_CLIENT_ID: "${COGNITO_CLIENT_ID}"
+  COGNITO_CLIENT_SECRET: "${COGNITO_CLIENT_SECRET}"
+  COGNITO_REGION: "${COGNITO_REGION}"
+  COGNITO_USER_POOL_ID: "${COGNITO_USER_POOL_ID}"
+  USER_POOL_ID: "${USER_POOL_ID}"
+  TEST_USER_PASSWORD: "${TEST_USER_PASSWORD}"
+  JWKS_URL: "${JWKS_URL}"
+
+services:
+  zookeeper:
+    image: bitnami/zookeeper:latest
+    container_name: zookeeper
+    ports:
+      - "2181:2181"
+    environment:
+      ALLOW_ANONYMOUS_LOGIN: "yes"
+    networks:
+      - telemedicine
+    healthcheck:
+      test: ["CMD-SHELL", "echo ruok | nc localhost 2181 | grep imok || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  kafka:
+    image: bitnami/kafka:3.9.0
+    container_name: kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CFG_ZOOKEEPER_CONNECT: zookeeper:2181
+      ALLOW_PLAINTEXT_LISTENER: "yes"
+    depends_on:
+      - zookeeper
+    networks:
+      - telemedicine
+    healthcheck:
+      test: ["CMD-SHELL", "cub kafka-ready -b kafka:9092 1 20 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  kafka-ui:
+    container_name: kafka-ui
+    image: provectuslabs/kafka-ui:latest
+    ports:
+      - "8082:8080"
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      DYNAMIC_CONFIG_ENABLED: "true"
+    networks:
+      - telemedicine
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080 || exit 1"]
+      interval: 10s
+      retries: 10
+
+  isolated-pdf-generator-grpc:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: isolated-pdf-generator-grpc
+    depends_on:
+      kafka:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      <<: [*general-env, *aws-env, *kafka-env]
+    ports:
+      - "50060:50060"
+    volumes:
+      - ./generated_pdfs:/app/generated_pdf
+      - ./app:/app/app
+    restart: always
+    networks:
+      - telemedicine
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 50055 || exit 1"]
+      interval: 10s
+      retries: 10
+
+networks:
+  telemedicine:
+    driver: bridge

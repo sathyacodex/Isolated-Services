@@ -1,0 +1,94 @@
+syntax = "proto3";
+
+package resource;
+
+import "google/protobuf/struct.proto";
+
+message Resource {
+  string account_id = 1;
+  string name = 2;
+  string nickname = 3;
+  string description = 4;
+  string currency = 5;
+  double balance = 6;
+  string payment_type = 7;
+  string type = 8;
+  string number = 9;
+  string expiry = 10;
+  bool is_primary = 11;
+  string id = 12;
+  google.protobuf.Struct metadatas = 13;
+  string beneficiary_id = 14; // This is the id of the beneficiary in the payment gateway
+}
+
+message BaseResource {
+  string id = 1;
+  google.protobuf.Struct metadatas = 2;
+  string created_at = 3;
+  string updated_at = 4;
+  string deleted_at = 5;
+  bool is_active = 6;
+  string account_id = 7;
+  string name = 8;
+  string nickname = 9;
+  string description = 10;
+  string currency = 11;
+  double balance = 12;
+  string payment_type = 13;
+  string type = 14;
+  string number = 15;
+  string expiry = 16;
+  bool is_primary = 17;
+  string beneficiary_id = 18; // This is the id of the beneficiary in the payment gateway
+}
+
+
+message CreateResourceResponse {
+  oneof result {
+    BaseResource data = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct meta_data = 2;    // Dynamic meta_data
+}
+
+message ListResourceRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+message ResourceListResponse {
+  repeated BaseResource data = 1;
+  int32 total = 2;        // total records matching filter
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+message ErrorDetail {
+  string field = 1;
+  string message = 2;
+  string type = 3;
+}
+
+message ErrorResponse {
+  string status = 1;
+
+  oneof body {
+    string message = 2;                 // For simple errors
+    google.protobuf.Struct errors = 3;  // For Pydantic / validation errors
+  }
+}
+
+service ResourceService {
+  rpc Create(Resource) returns (CreateResourceResponse);
+  rpc Read(Resource) returns (CreateResourceResponse);
+  rpc List(ListResourceRequest) returns (ResourceListResponse);
+  rpc Update(Resource) returns (CreateResourceResponse);
+  rpc Delete(Resource) returns (ErrorResponse);
+}

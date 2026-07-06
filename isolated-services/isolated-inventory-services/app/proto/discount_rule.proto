@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+
+package discount_rule;
+
+message DiscountRule {
+  string id = 1;
+  string account_id = 2;
+  int32 quantity = 3;
+  string quantity_type = 4;
+  int32 apply_to_quantity = 5;
+  string created_at = 6;
+  string updated_at = 7;
+  string deleted_at = 8;
+  bool is_active = 9;
+  google.protobuf.Struct metadatas = 10;
+  repeated string item_ids = 11;
+}
+
+message CreateDiscountRuleRequest {
+  string account_id = 1;
+  int32 quantity = 2;
+  string quantity_type = 3;
+  int32 apply_to_quantity = 4;
+  google.protobuf.Struct metadatas = 5;
+  repeated string item_ids = 6;
+}
+
+message UpdateDiscountRuleRequest {
+  string id = 1;
+  int32 quantity = 3;
+  string quantity_type = 4;
+  int32 apply_to_quantity = 5;
+  bool is_active = 6;
+  google.protobuf.Struct metadatas = 7;
+  repeated string item_ids = 8;
+}
+
+message GetDiscountRuleRequest {
+  string id = 1;
+}
+
+message DeleteDiscountRuleRequest {
+  string id = 1;
+}
+
+message FieldFilter {
+    google.protobuf.Struct fields = 1;          // Normal fields
+    google.protobuf.Struct metadatas = 2;    // Dynamic metadatas
+}
+
+message ListDiscountRuleRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+message DiscountRuleResponse {
+  string id = 1;
+  string account_id = 2;
+  int32 quantity = 3;
+  string quantity_type = 4;
+  int32 apply_to_quantity = 5;
+  string created_at = 6;
+  string updated_at = 7;
+  string deleted_at = 8;
+  bool is_active = 9;
+  google.protobuf.Struct metadatas = 10;
+  repeated string item_ids = 11;
+}
+
+
+
+
+message ListDiscountRuleResponse {
+  repeated DiscountRuleResponse  items = 1;
+  int32 total = 2;        // total records matching filter
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+
+}
+
+
+message DeleteDiscountRuleResponse {
+    bool success = 1;
+}
+
+service DiscountRuleService {
+  rpc CreateDiscountRule(CreateDiscountRuleRequest) returns (DiscountRuleResponse);
+  rpc GetDiscountRule(GetDiscountRuleRequest) returns (DiscountRuleResponse);
+  rpc UpdateDiscountRule(UpdateDiscountRuleRequest) returns (DiscountRuleResponse);
+  rpc DeleteDiscountRule(DeleteDiscountRuleRequest) returns (DeleteDiscountRuleResponse);
+  rpc ListDiscountRule(ListDiscountRuleRequest) returns (ListDiscountRuleResponse);
+}

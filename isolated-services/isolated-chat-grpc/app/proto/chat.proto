@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package chat;
+
+import "google/protobuf/struct.proto";
+
+message ChatMessage {
+  string sender_id = 1;  
+  string room_id = 3;  
+  string message = 4;
+}
+
+message BaseMessage {
+  string id = 1;
+  string room_id = 2;
+  string from_user_id = 3;
+  string message = 5;
+  string message_type = 6;
+  string metadatas = 7;   // JSON string
+  string created_at = 8;
+  string updated_at = 9;
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct meta_data = 2;    // Dynamic meta_data
+}
+
+message ListMessageRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+message MessageListResponse {
+  repeated BaseMessage data = 1;
+  int32 total = 2;        // total records matching filter
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+service ChatService {
+  rpc Chat(stream ChatMessage) returns (stream ChatMessage);
+  rpc ListMessages(ListMessageRequest) returns (MessageListResponse);
+}

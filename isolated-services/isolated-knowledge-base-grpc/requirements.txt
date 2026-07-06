@@ -1,0 +1,6 @@
+grpcio==1.76.0
+grpcio-tools==1.76.0
+protobuf==6.33.2
+pymongo==4.10.1
+watchfiles
+boto3==1.42.2

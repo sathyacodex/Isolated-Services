@@ -1,0 +1,180 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/wrappers.proto";
+
+package variantoptions;
+
+
+message CreateVariantoptionsRequest {
+  string variant_id = 1;
+  string account_id = 2;
+  string name = 3;
+  string description = 4;
+  string unit_id = 5;
+  string currency = 6;
+  double price = 7;
+  double mrp = 8;
+  string sku = 9;
+  string gtin = 10;
+  int32 stock = 11;
+  double weight = 12;
+  google.protobuf.Struct dimension = 13;
+  google.protobuf.Struct asset_paths = 14;
+  google.protobuf.Struct metadatas = 15;
+  string expiry_date = 16;
+  string manufacturing_date = 17;
+  int32 duration = 18;
+  string status = 19;
+  int32 low_stock_threshold = 20;
+  string stock_status = 21;
+  double volumetric_weight = 22;
+  int32 delivery_sla = 23;
+  bool returnable = 24;
+  bool replaceable = 25;
+  bool qc_required = 26;
+  int32 return_window = 27;
+  string refund_mode = 28;
+  bool free_shipping = 29;
+  bool cod_available = 30;
+  bool is_subscription = 31;
+  double cost_price = 32;
+  double minimum_floor_price = 33;
+}
+
+message UpdateVariantoptionsRequest {
+  string id = 1;
+  string variant_id = 2;
+  string account_id = 3;
+  string name = 4;
+  string description = 5;
+  string unit_id = 6;
+  string currency = 7;
+  double price = 8;
+  double mrp = 9;
+  string sku = 10;
+  string gtin = 11;
+  int32 stock = 12;
+  double weight = 13;
+  google.protobuf.Struct dimension = 14;
+  google.protobuf.Struct asset_paths = 15;
+  google.protobuf.BoolValue is_active = 16;
+  google.protobuf.Struct metadatas = 17;
+  string deleted_at = 18;
+  string expiry_date = 19;
+  string manufacturing_date = 20;
+  int32 duration = 21;
+  string status = 22;
+  int32 low_stock_threshold = 23;
+  string stock_status = 24;
+  double volumetric_weight = 25;
+  int32 delivery_sla = 26;
+  bool returnable = 27;
+  bool replaceable = 28;
+  bool qc_required = 29;
+  int32 return_window = 30;
+  string refund_mode = 31;
+  bool free_shipping = 32;
+  bool cod_available = 33;
+  bool is_subscription = 34;
+  double cost_price = 35;
+  double minimum_floor_price = 36;
+}
+
+message GetVariantoptionsRequest {
+  string id = 1;
+}
+
+message DeleteVariantoptionsRequest {
+  string id = 1;
+}
+
+message FieldFilter {
+  map<string, string> fields = 1;
+  google.protobuf.Struct meta_data = 2;
+}
+
+message ListVariantoptionsRequest {
+  FieldFilter search_key = 1;
+  FieldFilter filter = 2;
+}
+
+message VariantoptionsResponse {
+  string id = 1;
+  string variant_id = 2;
+  string account_id = 3;
+  string name = 4;
+  string description = 5;
+  string unit_id = 6;
+  string currency = 7;
+  double price = 8;
+  double mrp = 9;
+  string sku = 10;
+  string gtin = 11;
+  int32 stock = 12;
+  double weight = 13;
+  google.protobuf.Struct dimension = 14;
+  google.protobuf.Struct asset_paths = 15;
+  string created_at = 16;
+  string updated_at = 17;
+  string deleted_at = 18;
+  google.protobuf.BoolValue is_active = 19;
+  google.protobuf.Struct metadatas = 20;
+  string expiry_date = 21;
+  string manufacturing_date = 22;
+  int32 duration = 23;
+  string status = 24;
+  int32 low_stock_threshold = 25;
+  string stock_status = 26;
+  double volumetric_weight = 27;
+  int32 delivery_sla = 28;
+  bool returnable = 29;
+  bool replaceable = 30;
+  bool qc_required = 31;
+  int32 return_window = 32;
+  string refund_mode = 33;
+  bool free_shipping = 34;
+  bool cod_available = 35;
+  bool is_subscription = 36;
+  double cost_price = 37;
+  double minimum_floor_price = 38;
+}
+
+message VariantoptionsMinimalResponse {
+  string id = 1;
+  string variant_id = 2;
+  string account_id = 3;
+  string name = 4;
+  string description = 5;
+  string unit_id = 6;
+  string currency = 7;
+  double price = 8;
+  double mrp = 9;
+  string sku = 10;
+  string gtin = 11;
+  int32 stock = 12;
+  google.protobuf.Struct asset_paths = 13;
+}
+
+message ListVariantoptionsResponse {
+  repeated VariantoptionsResponse items = 1;
+}
+
+message DeleteVariantoptionsResponse {
+  bool success = 1;
+}
+
+message CreateVariantoptionsResponse {
+  string id = 1;
+  string variant_id = 2;
+  string name = 3;
+  string created_at = 4;
+}
+
+service VariantoptionsService {
+  rpc CreateVariantoptions(CreateVariantoptionsRequest) returns (VariantoptionsResponse);
+  rpc GetVariantoptions(GetVariantoptionsRequest) returns (VariantoptionsResponse);
+  rpc UpdateVariantoptions(UpdateVariantoptionsRequest) returns (VariantoptionsResponse);
+  rpc DeleteVariantoptions(DeleteVariantoptionsRequest) returns (DeleteVariantoptionsResponse);
+  rpc ListVariantoptions(ListVariantoptionsRequest) returns (ListVariantoptionsResponse);
+}

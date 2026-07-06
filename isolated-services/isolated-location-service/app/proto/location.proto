@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package location;
+
+import "google/protobuf/struct.proto";
+
+// Models
+
+message Coordinates {
+  double latitude = 1;
+  double longitude = 2;
+}
+
+message Location {
+  string account_id = 1;
+  string type = 2;               // DRIVER / RIDER
+  Coordinates coordinates = 3;
+  string status = 4;             // ACTIVE / IDLE / OFFLINE
+  double offset = 5;             // Kafka offset
+  string from_id = 6;            // ride_id / delivery_id
+  string from_type = 7;          // RIDE / DELIVERY
+  int64 timestamp = 8;           // epoch ms
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct meta_data = 2;    // Dynamic meta_data
+}
+
+// Requests
+
+message StreamLocationRequest {
+  Location location = 1;
+}
+
+message LocationHistoryRequest {
+  FieldFilter search_key = 1;
+  FieldFilter filter = 2;
+  string account_id = 3;
+  int64 start_time = 4;      // epoch milliseconds
+  int64 end_time = 5;
+  int32 page = 6;
+  int32 page_size = 7;
+}
+
+
+// Responses
+
+
+message StreamLocationResponse {
+  string status = 1;
+}
+
+message LocationHistory {
+  string account_id = 1;
+  Coordinates coordinates = 2;
+  string status = 3;
+  int64 timestamp = 4;
+}
+
+message LocationHistoryResponse {
+  repeated LocationHistory items = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+message LocationStream {
+  Location location = 1;
+}
+
+
+// Service
+
+service LocationService {
+
+  // Client streaming from Kafka consumer
+  rpc SyncLocation(stream StreamLocationRequest) returns (StreamLocationResponse);
+
+  // Server streaming live locations to dashboards / admin
+  rpc SubscribeLocations(Location) returns (stream LocationStream);
+
+  //  TimescaleDB query for history
+  rpc GetLocationHistory(LocationHistoryRequest) returns (LocationHistoryResponse);
+}

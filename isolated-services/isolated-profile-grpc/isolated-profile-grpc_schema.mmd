@@ -1,0 +1,256 @@
+---
+title: Isolated Profile Grpc
+displayMode: compact
+config:
+    theme: neutral
+    er:
+        layoutDirection: TB
+        diagramPadding: 30
+        nodeSpacing: 70
+        rankSpacing: 90
+        useMaxWidth: true
+    layout: elk
+    elk:
+        mergeEdges: true
+        nodePlacementStrategy: LINEAR_SEGMENTS
+    look: handDrawn
+---
+%% SERVICE: isolated-profile-grpc
+erDiagram
+    Account {
+        UUID auth_id
+        String name
+        String first_name
+        String last_name
+        String middle_name
+        String country_code
+        String phone_number
+        String email
+        Date dob
+        Gender gender
+        UserStatus status
+        String avatar_path
+        String notification_token
+        DateTime last_login_at
+        AccountStatus account_status
+        String pin
+        JSONB slots
+        ARRAY docs
+        ARRAY known_languages
+        String nationality
+        String description
+        Float service_fee
+        String duration
+        ARRAY preferred_communication_mode
+        Float experience
+    }
+    Address {
+        UUID account_id
+        String title
+        String nickname
+        String address
+        AddressType address_type
+        String city
+        String state
+        String zip_code
+        JSONB coordinates
+        String landmark
+        Boolean is_primary
+        String phone_number
+        String country_code
+    }
+    Mapper {
+        UUID from_id
+        String from_type
+        UUID to_id
+        String to_type
+    }
+    Role {
+        String title
+        String description
+        JSONB permissions
+    }
+    Kyc {
+        UUID account_id
+        String name
+        String path
+        KycStatus status
+        String description
+        String reason
+        String filename
+        Date expiry_date
+        Date issue_date
+        String document_number
+        KycType kyc_type
+    }
+    Resource {
+        UUID account_id
+        String name
+        String nickname
+        String description
+        String currency
+        Float balance
+        PaymentType payment_type
+        PaymentMethod type
+        String number
+        String expiry
+        Boolean is_primary
+        String beneficiary_id
+    }
+    Calendar {
+        UUID account_id
+        String title
+        String description
+        Date start_date
+        Date end_date
+        Time start_time
+        Time end_time
+        String timezone
+        RepeatType repeat_type
+        UUID blocked_for_id
+        String blocked_for_type
+        Status status
+    }
+    Device {
+        UUID account_id
+        String device_id
+        String notification_token
+        Boolean is_primary
+    }
+    Health {
+        UUID account_id
+        Gender gender
+        Date dob
+        Float height
+        Float weight
+        String blood_group
+        Float body_temperature
+        String blood_pressure
+        String drug_name
+        String route
+        String drug_dosage
+        String dosage_form
+        String quantity
+        String frequency
+        UUID from_id
+        Date date_of_order
+        String type_of_test
+        String report_path
+        String reason_for_test
+        ReportType type
+        String sku
+        String gtin
+        ARRAY docs
+    }
+    Vehicle {
+        UUID account_id
+        String registration_number
+        String engine_number
+        String chassis_number
+        String vehicle_type
+        String manufacturer
+        String model
+        String color
+        FuelType fuel_type
+        String engine_capacity_cc
+        String seating_capacity
+        String manufacture_year
+        Date registration_date
+        Boolean is_primary
+        ARRAY docs
+        OwnershipType ownership_type
+    }
+    Gender {
+        string MALE
+        string FEMALE
+        string OTHER
+    }
+    UserStatus {
+        string ONLINE
+        string OFFLINE
+        string AWAY
+        string IN_CHAT
+    }
+    AccountStatus {
+        string ACTIVE
+        string INACTIVE
+        string PENDING
+        string APPROVED
+        string REJECTED
+        string CREATED
+    }
+    AddressType {
+        string PERMANENT
+        string TEMPORARY
+    }
+    KycStatus {
+        string PENDING
+        string APPROVED
+        string REJECTED
+    }
+    PaymentType {
+        string PREPAID
+        string POSTPAID
+    }
+    PaymentMethod {
+        string CARD
+        string BANK
+        string WALLET
+        string INSURANCE
+    }
+    RepeatType {
+        string ONE_TIME
+        string DAILY
+        string WEEKLY
+        string MONTHLY
+        string YEARLY
+    }
+    Status {
+        string ACCEPTED
+        string PENDING
+        string REJECTED
+    }
+    ReportType {
+        string PRISCRIPTION
+        string DIAGNOSIS
+        string LAB_REPORT
+        string HEALTH_RECORD
+        string OTHER
+    }
+    FuelType {
+        string PETROL
+        string DIESEL
+        string ELECTRIC
+        string CNG
+        string LPG
+        string HYBRID
+    }
+    OwnershipType {
+        string OWNED
+        string RENTED
+    }
+    KycType {
+        string LICENCE
+        string CERTIFICATE
+        string GOVT_ID
+        string OTHER
+    }
+    CommunicationMode {
+        string CHAT
+        string VOICE
+        string VIDEO
+    }
+    Account ||--|| Gender : "gender"
+    Account ||--|| UserStatus : "status"
+    Account ||--|| AccountStatus : "account_status"
+    Address ||--|| AddressType : "address_type"
+    Kyc ||--|| KycStatus : "status"
+    Kyc ||--|| KycType : "kyc_type"
+    Resource ||--|| PaymentType : "payment_type"
+    Resource ||--|| PaymentMethod : "type"
+    Calendar ||--|| RepeatType : "repeat_type"
+    Calendar ||--|| Status : "status"
+    Health ||--|| Gender : "gender"
+    Health ||--|| ReportType : "type"
+    Vehicle ||--|| FuelType : "fuel_type"
+    Vehicle ||--|| OwnershipType : "ownership_type"

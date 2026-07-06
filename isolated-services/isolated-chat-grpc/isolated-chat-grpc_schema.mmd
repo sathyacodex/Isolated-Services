@@ -1,0 +1,60 @@
+---
+title: Isolated Chat Grpc
+displayMode: compact
+config:
+    theme: neutral
+    er:
+        layoutDirection: TB
+        diagramPadding: 30
+        nodeSpacing: 70
+        rankSpacing: 90
+        useMaxWidth: true
+    layout: elk
+    elk:
+        mergeEdges: true
+        nodePlacementStrategy: LINEAR_SEGMENTS
+    look: handDrawn
+---
+%% SERVICE: isolated-chat-grpc
+erDiagram
+    Room {
+        String title
+        String description
+        RoomType room_type
+        RoomStatus status
+    }
+    Participant {
+        UUID room_id
+        UUID user_id
+        DateTime last_active_at
+    }
+    Message {
+        UUID room_id
+        UUID from_user_id
+        String message
+        MessageType message_type
+    }
+    Files {
+        String name
+        String url
+    }
+    RoomType {
+        string SUPPORT
+        string PERSONAL
+        string GROUP
+    }
+    RoomStatus {
+        string OPEN
+        string OCCUPIED
+        string RESOLVED
+        string REOPENED
+    }
+    MessageType {
+        string TEXT
+        string IMAGE
+        string VIDEO
+        string AUDIO
+    }
+    Room ||--|| RoomType : "room_type"
+    Room ||--|| RoomStatus : "status"
+    Message ||--|| MessageType : "message_type"

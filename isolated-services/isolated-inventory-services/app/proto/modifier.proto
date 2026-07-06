@@ -1,0 +1,107 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/wrappers.proto";
+import "modifier_options.proto";
+
+package Modifier;
+
+
+message Modifier {
+  string id = 1;
+  string account_id = 2;       
+  string name = 3;
+  string display_name = 4;   
+  string type = 5;
+  string created_at = 6;
+  string updated_at = 7;
+  string deleted_at = 8;
+  bool is_active = 9;
+  google.protobuf.Struct metadatas = 10;
+}
+
+
+// modifier_options: modifier_id is set server-side to the new modifier.
+message CreateModifierRequest {
+  string account_id = 1;       
+  string name = 2;
+  string display_name = 3;   
+  string type = 4;
+  google.protobuf.Struct metadatas = 5;
+  repeated modifieroptions.CreateModifieroptionsRequest modifier_options = 6;
+}
+
+// modifier_options: with id = update existing; without id = create new for this modifier.
+message UpdateModifierRequest {
+  string id = 1;
+  string account_id = 2;
+  string name = 3;
+  string display_name = 4;
+  string type = 5;
+  google.protobuf.BoolValue is_active = 6;
+  google.protobuf.Struct metadatas = 7;
+  string deleted_at = 8;
+  repeated modifieroptions.UpdateModifieroptionsRequest modifier_options = 9;
+}
+
+message GetModifierRequest{
+  string id = 1;
+  
+}
+
+message DeleteModifierRequest{
+  string id = 1;
+   
+}
+
+message FieldFilter{
+  map<string, string> fields = 1;             // Normal fields
+  google.protobuf.Struct meta_data = 2;      // Dynamic meta_data
+  
+}
+
+message ListModifierRequest{
+  FieldFilter search_key = 1;
+  FieldFilter filter = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message ModifierResponse{
+  string id = 1;
+  string account_id = 2;       
+  string name = 3;
+  string display_name = 4;   
+  string type = 5;
+  string created_at = 6;
+  string updated_at = 7;
+  string deleted_at = 8;
+  google.protobuf.BoolValue is_active = 9; 
+  google.protobuf.Struct metadatas = 10;
+  repeated modifieroptions.ModiferoptionsResponse options = 11;
+}
+
+message ListModifierResponse{
+  repeated ModifierResponse items = 1; 
+  int32 total = 2;        // total records matching filter
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+
+}
+
+message DeleteModifierResponse{
+  bool success = 1;
+
+}
+
+
+service ModifierService {
+  
+  rpc CreateModifier(CreateModifierRequest) returns (ModifierResponse);
+  rpc GetModifier(GetModifierRequest) returns (ModifierResponse);
+  rpc UpdateModifier(UpdateModifierRequest) returns (ModifierResponse);
+  rpc DeleteModifier(DeleteModifierRequest) returns (DeleteModifierResponse);
+  rpc ListModifier(ListModifierRequest) returns (ListModifierResponse);
+
+}

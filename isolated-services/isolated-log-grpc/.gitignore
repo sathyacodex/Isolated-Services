@@ -1,0 +1,15 @@
+*.log/
+# Ignore ClickHouse Data
+clickhouse/
+**/clickhouse/
+**/clickhouse/data/
+**/clickhouse/log/
+**/clickhouse/store/
+**/docker-entrypoint-initdb.d/
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Docker
+*.pid

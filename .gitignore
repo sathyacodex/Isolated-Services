@@ -1,0 +1,15 @@
+.history
+.env
+# .env.example
+.DS_Store
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+# isolated-profile-grpc/app/__pycache__/
+isolated-services/isolated-profile-grpc/alembic/versions/*
+isolated-services/isolated-inventory-services/alembic/versions/*
+isolated-services/isolated-knowledge-base-grpc/alembic/versions/*
+*.pyo
+*.pyd

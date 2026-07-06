@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package order;
+
+import "google/protobuf/struct.proto";
+
+message ReadOrder {
+  google.protobuf.Struct data = 1;
+}
+
+message Order {
+  string account_id = 1;
+  string payment_type = 2;
+  string start_at = 3;
+  string end_at = 4;
+  string grace_period_days = 5;
+  string cancelled_at = 6;
+  string reason = 7;
+  google.protobuf.Struct transaction = 8;
+  repeated google.protobuf.Struct invoice = 9;
+  string id = 10;
+  google.protobuf.Struct metadatas = 11;
+  string status = 12;
+  repeated google.protobuf.Struct applied_discounts = 13;
+  repeated google.protobuf.Struct applied_taxes = 14;
+  string address_id = 15;
+}
+
+message BaseOrder {
+  string id = 1;
+  google.protobuf.Struct metadatas = 2;
+  string created_at = 3;
+  string updated_at = 4;
+  string deleted_at = 5;
+  bool is_active = 6;
+  string account_id = 7;
+  string payment_type = 8;
+  string start_at = 9;
+  string end_at = 10;
+  string grace_period_days = 11;
+  string cancelled_at = 12;
+  string reason = 13;
+  repeated google.protobuf.Struct transaction = 14;
+  string status = 15;
+  string address_id = 16;
+}
+
+message CreateOrderResponse {
+  oneof result {
+    BaseOrder data = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct metadatas = 2;    // Dynamic meta_data
+}
+
+message ListOrderRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+message OrderListResponse {
+  repeated BaseOrder data = 1;
+  int32 total = 2;        // total records matching filter
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+message ErrorDetail {
+  string field = 1;
+  string message = 2;
+  string type = 3;
+}
+
+message ErrorResponse {
+  string status = 1;
+
+  oneof body {
+    string message = 2;                 // For simple errors
+    google.protobuf.Struct errors = 3;  // For Pydantic / validation errors
+  }
+}
+
+service OrderService {
+  rpc Create(Order) returns (CreateOrderResponse);
+  rpc Read(Order) returns (ReadOrder);
+  rpc List(ListOrderRequest) returns (OrderListResponse);
+  rpc Update(Order) returns (CreateOrderResponse);
+  rpc Delete(Order) returns (ErrorResponse);
+}

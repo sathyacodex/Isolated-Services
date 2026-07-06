@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+
+package discount;
+
+// Week-wise schedule with plain string datetimes
+message WeekSchedule {
+    string start = 1; // Store exactly what DB has
+    string end = 2;   // Store exactly what DB has
+}
+
+// Validity period stored as plain string
+message Validity {
+    string start = 1;
+    string end = 2;
+}
+
+message Discount {
+    string id = 1;
+    string account_id = 2;
+    string code = 3;
+    string name = 4;
+    string type = 5;
+    string value_type = 6;
+    string currency = 7;
+    double value = 8;
+    string discount_rule_id = 9;
+    map<string, WeekSchedule> schedule = 10;
+    Validity validity = 11;
+    double minimum_subtotal = 12;
+    double maximum_discount_amount = 13;
+    int32 count = 14;
+    bool checkout_only = 15;
+    string created_at = 16;
+    string updated_at = 17;
+    string deleted_at = 18;
+    bool is_active = 19;
+    google.protobuf.Struct metadatas = 20;
+    bool single_use_only = 21;
+    string apply_type = 22;
+}
+
+message CreateDiscountRequest {
+    string account_id = 1;
+    string code = 2;
+    string name = 3;
+    string type = 4;
+    string value_type = 5;
+    string currency = 6;
+    double value = 7;
+    string discount_rule_id = 8;
+    map<string, WeekSchedule> schedule = 9;
+    Validity validity = 10;
+    double minimum_subtotal = 11;
+    double maximum_discount_amount = 12;
+    int32 count = 13;
+    bool checkout_only = 14;
+    google.protobuf.Struct metadatas = 15;
+    bool single_use_only = 16;
+    string apply_type = 17;
+}
+
+message UpdateDiscountRequest {
+    string id = 1;
+    string code = 2;
+    string name = 3;
+    string type = 4;
+    string value_type = 5;
+    string currency = 6;
+    double value = 7;
+    string discount_rule_id = 8;
+    map<string, WeekSchedule> schedule = 9;
+    Validity validity = 10;
+    double minimum_subtotal = 11;
+    double maximum_discount_amount = 12;
+    int32 count = 13;
+    bool checkout_only = 14;
+    bool is_active = 15;
+    google.protobuf.Struct metadatas = 16;
+    bool single_use_only = 17;
+    string apply_type = 18;
+}
+
+message GetDiscountRequest { string id = 1; }
+
+message DeleteDiscountRequest { string id = 1; }
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct metadatas = 2;     // Dynamic metadatas
+}
+
+message ListDiscountRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+message DiscountResponse {
+    string id = 1;
+    string account_id = 2;
+    string code = 3;
+    string name = 4;
+    string type = 5;
+    string value_type = 6;
+    string currency = 7;
+    double value = 8;
+    string discount_rule_id = 9;
+    map<string, WeekSchedule> schedule = 10;
+    Validity validity = 11;
+    double minimum_subtotal = 12;
+    double maximum_discount_amount = 13;
+    int32 count = 14;
+    bool checkout_only = 15;
+    string created_at = 16;
+    string updated_at = 17;
+    string deleted_at = 18;
+    bool is_active = 19;
+    google.protobuf.Struct metadatas = 20;
+    bool single_use_only = 21;
+    string apply_type = 22;
+}
+
+message ListDiscountResponse {
+    repeated DiscountResponse items = 1;
+    int32 total = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+    int32 total_pages = 5;
+}
+
+message DeleteDiscountResponse { bool success = 1; }
+
+service DiscountService {
+    rpc CreateDiscount(CreateDiscountRequest) returns (DiscountResponse);
+    rpc GetDiscount(GetDiscountRequest) returns (DiscountResponse);
+    rpc UpdateDiscount(UpdateDiscountRequest) returns (DiscountResponse);
+    rpc DeleteDiscount(DeleteDiscountRequest) returns (DeleteDiscountResponse);
+    rpc ListDiscount(ListDiscountRequest) returns (ListDiscountResponse);
+}

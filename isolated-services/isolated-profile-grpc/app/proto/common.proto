@@ -1,0 +1,21 @@
+// protos/common.proto
+syntax = "proto3";
+
+package common;
+
+import "google/protobuf/struct.proto";
+
+message ErrorDetail {
+  string field = 1;
+  string message = 2;
+  string type = 3;
+}
+
+message ErrorResponse {
+  string status = 1;
+
+  oneof body {
+    string message = 2;                 // For simple errors
+    google.protobuf.Struct errors = 3;  // For Pydantic / validation errors
+  }
+}

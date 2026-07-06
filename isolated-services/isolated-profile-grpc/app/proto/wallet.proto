@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package wallet;
+
+import "google/protobuf/struct.proto";
+
+message Wallet {
+  string account_id = 1;
+  string name = 2;
+  string description = 3;
+  string currency = 4;
+  double balance = 5;
+  string wallet_type = 6;
+  string id = 7;
+}
+
+message BaseWallet {
+  string id = 1;
+  string metadatas = 2;   // JSON string
+  string created_at = 3;
+  string updated_at = 4;
+  string deleted_at = 5;
+  bool is_active = 6;
+  string account_id = 7;
+  string name = 8;
+  string description = 9;
+  string currency = 10;
+  double balance = 11;
+  string wallet_type = 12;
+}
+
+
+message CreateWalletResponse {
+  oneof result {
+    BaseWallet data = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct meta_data = 2;    // Dynamic meta_data
+}
+
+message ListWalletRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+message WalletListResponse {
+  repeated BaseWallet data = 1;
+  int32 total = 2;        // total records matching filter
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+message ErrorDetail {
+  string field = 1;
+  string message = 2;
+  string type = 3;
+}
+
+message ErrorResponse {
+  string status = 1;
+
+  oneof body {
+    string message = 2;                 // For simple errors
+    google.protobuf.Struct errors = 3;  // For Pydantic / validation errors
+  }
+}
+
+service WalletService {
+  rpc Create(Wallet) returns (CreateWalletResponse);
+  rpc List(ListWalletRequest) returns (WalletListResponse);
+  rpc Update(Wallet) returns (CreateWalletResponse);
+  rpc Delete(Wallet) returns (ErrorResponse);
+}

@@ -1,0 +1,14 @@
+grpcio
+grpcio-tools
+protobuf
+SQLAlchemy
+psycopg2-binary
+asyncpg
+geoalchemy2
+alembic
+python-dotenv
+aiokafka==0.12.0
+watchdog
+watchfiles
+redis==5.0.1
+shapely

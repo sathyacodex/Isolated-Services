@@ -1,0 +1,111 @@
+# x-postgres-config: &postgres-env
+#   POSTGRES_DB: "${POSTGRES_DB}"
+#   POSTGRES_USER: "${POSTGRES_USER}"
+#   POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+#   POSTGRES_HOST: "${POSTGRES_HOST}"
+#   POSTGRES_PORT: "${POSTGRES_PORT}"
+
+# x-pgadmin-config: &pgadmin-env
+#   PGADMIN_DEFAULT_EMAIL: "${PGADMIN_DEFAULT_EMAIL}"
+#   PGADMIN_DEFAULT_PASSWORD: "${PGADMIN_DEFAULT_PASSWORD}"
+
+# x-redis-config: &redis-env
+#   REDIS_HOST: "${REDIS_HOST}"
+#   REDIS_PORT: "${REDIS_PORT}"
+#   REDIS_PASSWORD: "${REDIS_PASSWORD}"
+#   REDIS_STARTUP_NODES: "${REDIS_STARTUP_NODES}"
+
+# x-kafka-config: &kafka-env
+#   KAFKA_HOST: "${KAFKA_HOST}"
+#   KAFKA_PORT: "${KAFKA_PORT}"
+
+# x-general-config: &general-env
+#   APP_NAME: "${APP_NAME}"
+#   ENVIRONMENT: "${ENVIRONMENT}"
+#   BATCH_UPDATE_INTERVAL: "${BATCH_UPDATE_INTERVAL}"
+#   BATCH_UPDATE_SIZE: "${BATCH_UPDATE_SIZE}"
+
+services:
+
+  postgres:
+    container_name: postgres 
+    image: postgis/postgis:18-3.6
+    env_file:
+      - .env
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql
+    networks:
+      - isolated_chat_service
+
+  pgadmin:
+    container_name: pgadmin
+    image: elestio/pgadmin:REL-9_8
+    ports:
+      - "5050:80"
+    env_file:
+      - .env
+    networks:
+      - isolated_chat_service
+
+  redis:
+    container_name: redis
+    image: redis:8.4.0-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - isolated_chat_service
+
+  kafka:
+    container_name: kafka
+    image: apache/kafka:4.1.1
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    env_file:
+      - .env
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://kafka:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+    networks:
+      - isolated_chat_service
+
+  isolated-chat:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    ports:
+        - "50051:50051"
+    volumes:
+      - .:/app
+    depends_on:
+      - kafka
+      - redis
+      - postgres
+    env_file:
+      - .env
+    restart: always
+    networks:
+      - isolated_chat_service
+
+
+volumes:
+  pg_data:
+  redis_data:
+
+networks:
+  isolated_chat_service:
+    driver: bridge

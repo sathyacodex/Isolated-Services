@@ -1,0 +1,104 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+
+package custom_attribute;
+
+
+message CustomAttribute {
+  string id = 1;
+  string account_id = 2;       
+  string name = 3;   
+  string type = 4;
+  string value = 5;
+  google.protobuf.Struct metadatas = 6;
+  google.protobuf.Struct specifications = 7;
+
+}
+
+
+message CreateCustomAttributeRequest{
+  string account_id = 1;
+  string name = 2;
+  string type = 3;
+  string value = 4;
+  google.protobuf.Struct metadatas = 5;
+  google.protobuf.Struct specifications = 6;
+
+} 
+
+message UpdateCustomAttributeRequest{
+  string id = 1;
+  string account_id = 2;
+  string name = 3;
+  string type = 4;
+  string value = 5;
+  bool is_active = 6;
+  google.protobuf.Struct metadatas = 7;
+  google.protobuf.Struct specifications = 8;
+
+}
+
+message GetCustomAttributeRequest{
+ string id = 1;
+
+}
+
+message DeleteCustomAttributeRequest{
+  string id = 1;
+
+}
+
+
+message FieldFilter{
+  map<string, string> fields = 1;           // Normal fields
+  google.protobuf.Struct metadatas = 2;    //  Dynamic metadatas
+
+}
+
+
+message ListCustomAttributeRequest{
+  FieldFilter search_key = 1;
+  FieldFilter filter = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+
+}
+
+message  CustomAttributeResponse {
+  string id = 1;
+  string account_id = 2;
+  string name = 3;
+  string type = 4;
+  string value = 5;
+  string created_at = 6;
+  string updated_at = 7;
+  string deleted_at = 8;
+  bool is_active = 9;
+  google.protobuf.Struct metadatas = 10;
+  google.protobuf.Struct specifications = 11;
+}
+
+
+message ListCustomAttributeResponse{
+  repeated CustomAttributeResponse items = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+
+}
+
+message DeleteCustomAttributeResponse{
+  bool success = 1;
+
+}
+
+service CustomAttributeService {
+  rpc CreateCustomAttribute(CreateCustomAttributeRequest) returns (CustomAttributeResponse);
+  rpc GetCustomAttribute(GetCustomAttributeRequest) returns (CustomAttributeResponse);
+  rpc UpdateCustomAttribute(UpdateCustomAttributeRequest) returns (CustomAttributeResponse);
+  rpc DeleteCustomAttribute(DeleteCustomAttributeRequest) returns (DeleteCustomAttributeResponse);
+  rpc ListCustomAttribute(ListCustomAttributeRequest) returns (ListCustomAttributeResponse);
+
+}

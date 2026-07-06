@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+
+package category;
+
+message CreateCategoryRequest {
+  string account_id = 1;
+  string parent_id = 2;
+  string name = 3;
+  string description = 4;
+  string asset_path = 5;
+  repeated string discount_ids = 24;
+  google.protobuf.Struct metadatas = 6;
+}
+
+message UpdateCategoryRequest {
+  string id = 1;
+  string parent_id = 3;
+  string name = 4;
+  string description = 5;
+  string asset_path = 6;
+  optional bool is_active = 7;
+  google.protobuf.Struct metadatas = 8;
+}
+
+message GetCategoryRequest {
+  string id = 1;
+}
+
+message DeleteCategoryRequest {
+  string id = 1;
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct metadatas = 2;    // Dynamic metadatas
+}
+
+message ListCategoryRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+
+message CategoryResponse {
+    string id = 1;
+    string account_id = 2;
+    string parent_id = 3;
+    string name = 4;
+    string code = 5;
+    string description = 6;
+    string asset_path = 7;
+    string created_at = 8;
+    string updated_at = 9;
+    string deleted_at = 10;
+    bool is_active = 11;
+    google.protobuf.Struct metadatas = 12;
+}
+
+message ListCategoryResponse {
+  repeated CategoryResponse  items = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+message DeleteCategoryResponse {
+    bool success = 1;
+}
+
+service CategoryService {
+  rpc CreateCategory(CreateCategoryRequest) returns (CategoryResponse);
+  rpc GetCategory(GetCategoryRequest) returns (CategoryResponse);
+  rpc UpdateCategory(UpdateCategoryRequest) returns (CategoryResponse);
+  rpc DeleteCategory(DeleteCategoryRequest) returns (DeleteCategoryResponse);
+  rpc ListCategory(ListCategoryRequest) returns (ListCategoryResponse);
+}

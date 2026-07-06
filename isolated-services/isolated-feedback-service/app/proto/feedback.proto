@@ -1,0 +1,104 @@
+syntax = "proto3";
+
+package feedback;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/struct.proto";
+
+message Pagination {
+   int32 page = 1;
+   int32 page_size = 2;
+   
+}
+
+message Feedback {
+    string id = 1;
+    string account_id = 2;
+    string parent_id = 3;
+    string parent_type = 4;
+    string title = 5;
+    string description = 6;
+    string asset_path = 7;
+    double rating = 8;
+    google.protobuf.Timestamp created_at = 9;
+    google.protobuf.Timestamp updated_at = 10;
+    bool is_active = 11;
+    google.protobuf.Struct meta_data = 12;
+}
+
+message CreateFeedbackRequest {
+    string account_id = 1;
+    string parent_id = 2;
+    string parent_type = 3;
+    string title = 4;
+    string description = 5;
+    string asset_path = 6;
+    double rating = 7;
+    google.protobuf.Struct meta_data = 8;
+}
+
+message UpdateFeedbackRequest {
+    string id = 1;
+    string title = 2;
+    string description = 3;
+    string asset_path = 4;
+    double rating = 5;
+    google.protobuf.Struct meta_data = 6;
+}
+
+message GetFeedbackRequest {
+    string id = 1;
+}
+
+message DeleteFeedbackRequest {
+    string id = 1;
+}
+
+message SearchKey {
+    map<string, string> fields = 1;
+    google.protobuf.Struct metadatas = 2;
+}
+
+message Filter {
+    map<string, string> fields = 1;
+    google.protobuf.Struct metadatas = 2;
+}
+
+message SortKey {
+    string field = 1;       // Column name to sort by
+    string mode= 2;       // "asc" or "desc"
+}
+
+message ListFeedbackRequest {
+    SearchKey  search_key = 1;
+    Filter  filter = 2;
+    SortKey sort = 3;
+    Pagination pagination = 4;
+}
+
+message FeedbackResponse {
+    Feedback feedback = 1;
+}
+
+message ListFeedbackResponse {
+    repeated Feedback items = 1;
+
+    int32 total = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+    int32 total_pages = 5;
+   
+}
+
+message DeleteFeedbackResponse {
+    bool success = 1;
+}
+
+
+service FeedbackService {
+    rpc CreateFeedback (CreateFeedbackRequest) returns (FeedbackResponse);
+    rpc GetFeedback    (GetFeedbackRequest) returns (FeedbackResponse);
+    rpc UpdateFeedback (UpdateFeedbackRequest) returns (FeedbackResponse);
+    rpc DeleteFeedback (DeleteFeedbackRequest) returns (DeleteFeedbackResponse);
+    rpc ListFeedback   (ListFeedbackRequest) returns (ListFeedbackResponse);
+}

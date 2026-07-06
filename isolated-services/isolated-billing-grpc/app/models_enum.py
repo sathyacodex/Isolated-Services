@@ -1,0 +1,64 @@
+from enum import Enum
+
+
+class PlanType(str, Enum):
+    ONE_TIME = "ONE_TIME"
+    SUBSCRIPTION = "SUBSCRIPTION"
+
+class PaymentType(str, Enum):
+    ONE_TIME = "ONE_TIME"
+    SUBSCRIPTION = "SUBSCRIPTION"
+
+
+class TransactionType(str, Enum):
+    ONE_TIME = "ONE_TIME"
+    SUBSCRIPTION = "SUBSCRIPTION"
+    REFUND = "REFUND"
+    RETURN = "RETURN"
+    CANCELLATION = "CANCELLATION"
+    PENALTY = "PENALTY"
+    WALLET_CREDIT = "WALLET_CREDIT"
+    WALLET_DEBIT = "WALLET_DEBIT"
+
+class ProviderType(str, Enum):
+    ONLINE = "ONLINE"
+    OFFLINE = "OFFLINE"
+    WALLET = "WALLET"
+    BANK = "BANK"
+    CASH = "CASH"
+    DIGITAL = "DIGITAL"
+
+class TransactionStatus(str, Enum):
+    SUCCESS = "SUCCESS"
+    FAILED = "FAILED"
+    PENDING = "PENDING"
+
+class RefundStatus(str, Enum):
+    REFUND_INITIATE = "REFUND_INITIATE"
+    REFUND_FAILURE = "REFUND_FAILED"
+    REFUND_SUCCESS = "REFUND_SUCCESS"
+
+class GrantType(str, Enum):
+    REFERRAL = "REFERRAL"
+    GIFT = "GIFT"
+
+
+class MiscType(str, Enum):
+    EXCLUSIVE = "EXCLUSIVE"
+    INCLUSIVE = "INCLUSIVE"
+
+class MiscValueType(str, Enum):
+    PRICE = "PRICE"
+    PERCENTAGE = "PERCENTAGE"
+    VARIABLE_PERCENTAGE = "VARIABLE_PERCENTAGE"
+    VARIABLE_PRICE = "VARIABLE_PRICE"
+
+class OrderStatus(str, Enum):
+    ORDERED = "ORDERED"
+    SHIPPED = "SHIPPED"
+    OUT_FOR_DELIVERY = "OUT_FOR_DELIVERY"
+    DELIVERED = "DELIVERED"
+    CANCELLED = "CANCELLED"
+    REPLACEMENT = "REPLACEMENT"
+    EXCHANGE = "EXCHANGE"
+    RETURN = "RETURN"

@@ -1,0 +1,153 @@
+syntax = "proto3";
+
+package health;
+
+import "google/protobuf/struct.proto";
+
+
+// ==========================
+// Core Health Messages
+// ==========================
+
+message Health {
+  string id = 1;
+  string account_id = 2;
+
+  string gender = 3;
+  string dob = 4;
+
+  float height = 5;
+  float weight = 6;
+  string blood_group = 7;
+
+  float body_temperature = 8;
+  string blood_pressure = 9;
+
+  string drug_name = 10;
+  string route = 11;
+  string drug_dosage = 12;
+  string dosage_form = 13;
+  string quantity = 14;
+  string frequency = 15;
+
+  string from_id = 16;
+  string date_of_order = 17;
+
+  string type_of_test = 18;
+  string report_path = 19;
+  string reason_for_test = 20;
+  string report_type = 21;
+
+  google.protobuf.Struct metadatas = 22;
+}
+
+
+// ==========================
+// DB → Response Model
+// ==========================
+
+message BaseHealth {
+  string id = 1;
+  string account_id = 2;
+
+  string gender = 3;
+  string dob = 4;
+
+  float height = 5;
+  float weight = 6;
+  string blood_group = 7;
+
+  float body_temperature = 8;
+  string blood_pressure = 9;
+
+  string drug_name = 10;
+  string route = 11;
+  string drug_dosage = 12;
+  string dosage_form = 13;
+  string quantity = 14;
+  string frequency = 15;
+
+  string from_id = 16;
+  string date_of_order = 17;
+
+  string type_of_test = 18;
+  string report_path = 19;
+  string reason_for_test = 20;
+  string type = 21;
+
+  google.protobuf.Struct metadatas = 22;
+
+  string created_at = 23;
+  string updated_at = 24;
+  string deleted_at = 25;
+  bool is_active = 26;
+  string sku = 27;
+  string gtin = 28;
+  repeated string docs = 29;
+
+}
+
+
+// ==========================
+// Common Request / Response
+// ==========================
+
+message CreateHealthResponse {
+  oneof result {
+    BaseHealth data = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+message FieldFilter {
+  map<string, string> fields = 1;
+  google.protobuf.Struct meta_data = 2;
+}
+
+message ListHealthRequest {
+  FieldFilter search_key = 1;
+  FieldFilter filter = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message HealthListResponse {
+  repeated BaseHealth data = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+
+// ==========================
+// Error Handling
+// ==========================
+
+message ErrorDetail {
+  string field = 1;
+  string message = 2;
+  string type = 3;
+}
+
+message ErrorResponse {
+  string status = 1;
+
+  oneof body {
+    string message = 2;
+    google.protobuf.Struct errors = 3;
+  }
+}
+
+
+// ==========================
+// Health Service
+// ==========================
+
+service HealthService {
+  rpc Create(Health) returns (CreateHealthResponse);
+  rpc Read(Health) returns (BaseHealth);
+  rpc List(ListHealthRequest) returns (HealthListResponse);
+  rpc Update(Health) returns (CreateHealthResponse);
+  rpc Delete(Health) returns (ErrorResponse);
+}

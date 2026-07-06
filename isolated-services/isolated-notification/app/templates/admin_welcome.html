@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Welcome to {{app_name}}</title>
+</head>
+
+<body style="margin:0; padding:0; background-color:#f4f6f8; font-family: Arial, sans-serif;">
+
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f6f8; padding:20px 0;">
+    <tr>
+      <td align="center">
+
+        <!-- Main Container -->
+        <table width="600" cellpadding="0" cellspacing="0"
+          style="background:#ffffff; border-radius:8px; overflow:hidden;">
+
+          <!-- Header -->
+          <tr>
+            <td style="background:#0d6efd; padding:20px; text-align:center; color:#ffffff;">
+              <h2 style="margin:0;">{{app_name}}</h2>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:30px; color:#333333; line-height:1.6;">
+
+              <h3 style="margin-top:0;">Dear {{name}},</h3>
+
+              <p><strong>Welcome to {{app_name}}</strong></p>
+
+              <p>
+                We are pleased to inform you that your <strong>Admin Portal</strong> account
+                has been successfully created.
+              </p>
+
+              <p>
+                You can now access the portal to manage platform operations,
+                users, and system configurations.
+              </p>
+
+              <!-- Login Details Box -->
+              <table width="100%" cellpadding="0" cellspacing="0"
+                style="background:#f8f9fa; border:1px solid #e9ecef; border-radius:6px; margin:20px 0;">
+                <tr>
+                  <td style="padding:20px;">
+
+                    <h4 style="margin-top:0;">🔐 Login Details</h4>
+
+                    <p style="margin:8px 0;">
+                      🌐 <strong>Portal URL:</strong>
+                      <a href="{{portal_url}}" target="_blank" style="color:#0d6efd;">
+                        {{portal_url}}
+                      </a>
+                    </p>
+
+                    <p style="margin:8px 0;">
+                      📧 <strong>Registered Email:</strong> {{email}}
+                    </p>
+
+                    <p style="margin:8px 0;">
+                      📱 <strong>Registered Phone Number:</strong> {{mobile_number}}
+                    </p>
+
+                    <p style="margin:8px 0;">
+                      🔑 <strong>Temporary Password:</strong>
+                      <span style="font-size:16px; font-weight:bold; letter-spacing:1px;">
+                        {{password}}
+                      </span>
+                    </p>
+
+                    <p style="margin:8px 0;">
+                      🗓️ <strong>Account Created On:</strong> {{onboarding_datetime}}
+                    </p>
+
+                  </td>
+                </tr>
+              </table>
+
+              <p>
+                For security reasons, you will be required to reset your password
+                during your first login. Please ensure you create a strong password
+                and do not share it with anyone.
+              </p>
+
+              <p>
+                If you did not expect this account creation or require assistance,
+                please contact our support team at
+                <a href="mailto:{{support_email}}" style="color:#0d6efd;">
+                  {{support_email}}
+                </a>.
+              </p>
+
+              <p>
+                We are glad to have you onboard and look forward to your contribution
+                in managing the {{app_name}} platform.
+              </p>
+
+              <p style="margin-top:15px;">
+                Warm regards,<br />
+                <strong>{{app_name}} Team</strong><br />
+                <a href="{{website_url}}" target="_blank" style="color:#0d6efd;">
+                  {{website_url}}
+                </a>
+              </p>
+
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background:#f1f3f5; padding:18px; text-align:center; font-size:12px; color:#666;">
+
+              <a href="{{website_url}}" style="color:#0d6efd; text-decoration:none;">
+                Visit our website
+              </a>
+
+              <br /><br />
+
+              © 2026 {{app_name}}. All rights reserved.
+
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package invoice;
+
+import "google/protobuf/struct.proto";
+
+message Invoice {
+  string account_id = 1;
+  string transaction_id = 2;
+  string lookup_id = 3;
+  string currency = 4;
+  string price = 5;
+  string id = 6;
+  google.protobuf.Struct metadatas = 7;
+  string item_id = 8; 
+  string misc_id = 9;
+  int32 quantity = 10;
+  double tax = 11;
+}
+
+message BaseInvoice {
+  string id = 1;
+  google.protobuf.Struct metadatas = 2;
+  string created_at = 3;
+  string updated_at = 4;
+  string deleted_at = 5;
+  bool is_active = 6;
+  string account_id = 7;
+  string transaction_id = 8;
+  string lookup_id = 9;
+  string currency = 10;
+  string price = 11;
+  string item_id = 12;
+  string misc_id = 13;
+  int32 quantity = 14;
+  double tax = 15;
+}
+
+message CreateInvoiceResponse {
+  oneof result {
+    BaseInvoice data = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct metadatas = 2;    // Dynamic meta_data
+}
+
+message ListInvoiceRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+message InvoiceListResponse {
+  repeated BaseInvoice data = 1;
+  int32 total = 2;        // total records matching filter
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+message ErrorDetail {
+  string field = 1;
+  string message = 2;
+  string type = 3;
+}
+
+message ErrorResponse {
+  string status = 1;
+
+  oneof body {
+    string message = 2;                 // For simple errors
+    google.protobuf.Struct errors = 3;  // For Pydantic / validation errors
+  }
+}
+
+service InvoiceService {
+  rpc Create(Invoice) returns (CreateInvoiceResponse);
+  rpc List(ListInvoiceRequest) returns (InvoiceListResponse);
+  rpc Update(Invoice) returns (CreateInvoiceResponse);
+  rpc Delete(Invoice) returns (ErrorResponse);
+}

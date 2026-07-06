@@ -1,0 +1,93 @@
+syntax = "proto3";
+
+package calendar;
+
+import "google/protobuf/struct.proto";
+
+message Calendar {
+  string account_id = 1;
+  string title = 2;
+  string description = 3;
+  string start_date = 4;
+  string end_date = 5;
+  string start_time = 6;
+  string end_time = 7;
+  string timezone = 8;
+  string repeat_type = 9;
+  string blocked_for_id = 10;
+  string blocked_for_type = 11;
+  string id = 12;
+  google.protobuf.Struct metadatas = 13;
+}
+
+message BaseCalendar {
+  string id = 1;
+  google.protobuf.Struct metadatas = 2;
+  string created_at = 3;
+  string updated_at = 4;
+  string deleted_at = 5;
+  bool is_active = 6;
+  string account_id = 7;
+  string title = 8;
+  string description = 9;
+  string start_date = 10;
+  string end_date = 11;
+  string start_time = 12;
+  string end_time = 13;
+  string timezone = 14;
+  string repeat_type = 15;
+  string blocked_for_id = 16;
+  string blocked_for_type = 17;
+  string status = 18;
+}
+
+
+message CreateCalendarResponse {
+  oneof result {
+    BaseCalendar data = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct meta_data = 2;    // Dynamic meta_data
+}
+
+message ListCalendarRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+message CalendarListResponse {
+  repeated BaseCalendar data = 1;
+  int32 total = 2;        // total records matching filter
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+message ErrorDetail {
+  string field = 1;
+  string message = 2;
+  string type = 3;
+}
+
+message ErrorResponse {
+  string status = 1;
+
+  oneof body {
+    string message = 2;                 // For simple errors
+    google.protobuf.Struct errors = 3;  // For Pydantic / validation errors
+  }
+}
+
+service CalendarService {
+  rpc Create(Calendar) returns (CreateCalendarResponse);
+  rpc Read(Calendar) returns (CreateCalendarResponse);
+  rpc List(ListCalendarRequest) returns (CalendarListResponse);
+  rpc Update(Calendar) returns (CreateCalendarResponse);
+  rpc Delete(Calendar) returns (ErrorResponse);
+}

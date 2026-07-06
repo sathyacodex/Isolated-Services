@@ -1,0 +1,80 @@
+services:
+
+  postgres:
+    container_name: postgres 
+    image: postgis/postgis:18-3.6
+    env_file:
+      - .env
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql
+    networks:
+      - isolated_profile_service
+
+  pgadmin:
+    container_name: pgadmin
+    image: elestio/pgadmin:REL-9_8
+    ports:
+      - "5050:80"
+    env_file:
+      - .env
+    networks:
+      - isolated_profile_service
+
+  redis:
+    container_name: redis
+    image: redis:8.4.0-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - isolated_profile_service
+
+  isolated-profile-grpc:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    ports:
+        - "50053:50053"
+    volumes:
+      - .:/app
+      - ~/.aws:/root/.aws 
+    depends_on:
+      - redis
+      - postgres
+    env_file:
+      - .env
+    restart: always
+    networks:
+      - isolated_profile_service
+  
+  pgbouncer:
+    image: pgbouncer/pgbouncer:1.15.0
+    container_name: pgbouncer
+    depends_on:
+      - postgres
+    ports:
+      - "6432:6432"
+    environment:
+        DATABASES_HOST: postgres
+        DATABASES_PORT: 5432
+        DATABASES_USER: postgres
+        DATABASES_PASSWORD: "123456"
+        DATABASES_DBNAME: profile
+        PGBOUNCER_LISTEN_PORT: 6432
+    volumes:
+      - ./app/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini
+      - ./app/pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt
+    restart: always
+    networks:
+    - isolated_profile_service
+
+volumes:
+  pg_data:
+  redis_data:
+
+networks:
+  isolated_profile_service:
+    driver: bridge

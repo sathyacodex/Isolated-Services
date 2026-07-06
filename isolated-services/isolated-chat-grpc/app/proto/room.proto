@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package room;
+
+import "google/protobuf/struct.proto";
+
+message Room {
+  string title = 1;       
+  string description = 2;   
+  string room_type = 3;
+  repeated string participant_ids = 4;
+  string id = 5;
+  string status = 6;
+}
+
+message BaseRoom {
+  string id = 1;
+  string metadatas = 2;   // JSON string
+  string created_at = 3;
+  string updated_at = 4;
+  string deleted_at = 5;
+  bool is_active = 6;
+  string title = 7;
+  string description = 8;
+  string room_type = 9;
+  string status = 10;
+  repeated google.protobuf.Struct participants = 11;
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct meta_data = 2;    // Dynamic meta_data
+}
+
+message ListRoomRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+
+message RoomListResponse {
+  repeated BaseRoom items = 1;
+  int32 total = 2;        // total records matching filter
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+message ErrorResponse {
+  string status = 1;       
+  string message = 2;   
+}
+
+message CreateRoomResponse {
+  oneof result {
+    BaseRoom data = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+service RoomService {
+  rpc Create(Room) returns (CreateRoomResponse);
+  rpc Update(Room) returns (CreateRoomResponse);
+  rpc ListRooms(ListRoomRequest) returns (RoomListResponse);
+}

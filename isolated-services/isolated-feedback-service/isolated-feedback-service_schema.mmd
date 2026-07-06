@@ -1,0 +1,28 @@
+---
+title: Isolated Feedback Service
+displayMode: compact
+config:
+    theme: neutral
+    er:
+        layoutDirection: TB
+        diagramPadding: 30
+        nodeSpacing: 70
+        rankSpacing: 90
+        useMaxWidth: true
+    layout: elk
+    elk:
+        mergeEdges: true
+        nodePlacementStrategy: LINEAR_SEGMENTS
+    look: handDrawn
+---
+%% SERVICE: isolated-feedback-service
+erDiagram
+    Feedback {
+        UUID account_id
+        UUID parent_id
+        String parent_type
+        String title
+        String description
+        String asset_path
+        Float rating
+    }

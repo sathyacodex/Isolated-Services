@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package kb;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/struct.proto";
+
+option go_package = "kbpb";
+
+// ----- Messages -----
+
+message Document {
+  string id = 1;
+  string type = 2;
+  google.protobuf.Struct data = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+  google.protobuf.Timestamp deleted_at = 6;
+  bool is_active = 7;
+}
+
+message CreateKBRequest {
+  string type = 1;
+  google.protobuf.Struct data = 2;
+}
+
+message UpdateKBRequest {
+  string id = 1;
+  string type = 2;
+  google.protobuf.Struct data = 3;
+  bool is_active = 4;
+}
+
+message GetKBRequest {
+  string id = 1;
+}
+
+message DeleteKBRequest {
+  string id = 1;
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;
+    google.protobuf.Struct meta_data = 2;
+}
+
+message ListKBRequest {
+  string type = 1;
+  FieldFilter filter = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message KBResponse {
+  Document document = 1;
+}
+
+message KBListResponse {
+  repeated Document documents = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+// ----- Service -----
+
+service KBService {
+  rpc CreateKB(CreateKBRequest) returns (KBResponse);
+  rpc UpdateKB(UpdateKBRequest) returns (KBResponse);
+  rpc GetKB(GetKBRequest) returns (KBResponse);
+  rpc DeleteKB(DeleteKBRequest) returns (KBResponse);
+  rpc ListKBs(ListKBRequest) returns (KBListResponse);
+}

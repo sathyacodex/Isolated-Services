@@ -1,0 +1,56 @@
+---
+title: Isolated Support Service
+displayMode: compact
+config:
+    theme: neutral
+    er:
+        layoutDirection: TB
+        diagramPadding: 30
+        nodeSpacing: 70
+        rankSpacing: 90
+        useMaxWidth: true
+    layout: elk
+    elk:
+        mergeEdges: true
+        nodePlacementStrategy: LINEAR_SEGMENTS
+    look: handDrawn
+---
+%% SERVICE: isolated-support-service
+erDiagram
+    Support {
+        UUID account_id
+        UUID lookup_id
+        String title
+        String description
+        SupportType type
+        ARRAY asset_path
+        String room_id
+        SupportSeverityType severity
+        SupportStatus status
+        JSONB meta_data
+    }
+    SupportType {
+        string DISPUTE
+        string ESCALATION
+        string CANCELLATION
+        string ENQUIRY
+        string HELP
+    }
+    SupportSeverityType {
+        string LOW
+        string MEDIUM
+        string HIGH
+        string TOP
+        string URGENT
+    }
+    SupportStatus {
+        string OPEN
+        string IN_PROGRESS
+        string WAITING_ON_USER
+        string WAITING_ON_INTERNAL
+        string ON_HOLD
+        string RESOLVED
+    }
+    Support ||--|| SupportType : "type"
+    Support ||--|| SupportSeverityType : "severity"
+    Support ||--|| SupportStatus : "status"

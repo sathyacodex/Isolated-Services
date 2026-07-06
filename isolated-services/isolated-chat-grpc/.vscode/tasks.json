@@ -1,0 +1,41 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "docker-build",
+			"label": "docker-build",
+			"platform": "python",
+			"dockerBuild": {
+				"tag": "chat-isolated-app:latest",
+				"dockerfile": "${workspaceFolder}/Dockerfile",
+				"context": "${workspaceFolder}",
+				"pull": true
+			}
+		},
+		{
+			"type": "docker-run",
+			"label": "docker-run: debug",
+			"dependsOn": [
+				"docker-build"
+			],
+			"dockerRun": {
+				"image": "chat-isolated-app:latest",
+				"containerName": "isolated-chat-service",
+				"hostname": "isolated-chat-service",   
+				"envFiles": [
+					"${workspaceFolder}/.env"
+				],
+				"network": "gti-telemedicine-backend_telemedicine",
+				"ports": [
+					{
+						"containerPort": 50051,
+						"hostPort": 50051
+					}
+				]
+			},
+			"python": {
+				"file": "app/server.py"
+			}
+		}
+	]
+}

@@ -1,0 +1,175 @@
+---
+title: Isolated Billing Grpc
+displayMode: compact
+config:
+    theme: neutral
+    er:
+        layoutDirection: TB
+        diagramPadding: 30
+        nodeSpacing: 70
+        rankSpacing: 90
+        useMaxWidth: true
+    layout: elk
+    elk:
+        mergeEdges: true
+        nodePlacementStrategy: LINEAR_SEGMENTS
+    look: handDrawn
+---
+%% SERVICE: isolated-billing-grpc
+erDiagram
+    Plans {
+        UUID discount_id
+        String name
+        String description
+        String lookup_id
+        String currency
+        Float price
+        Integer duration
+        PlanType plan_type
+    }
+    Order {
+        UUID account_id
+        UUID address_id
+        String lookup_id
+        PaymentType payment_type
+        DateTime start_at
+        DateTime end_at
+        Integer grace_period_days
+        Date cancelled_at
+        String reason
+        OrderStatus status
+    }
+    Transaction {
+        UUID account_id
+        UUID order_id
+        String lookup_id
+        String currency
+        Float price
+        Float discount
+        Float tax
+        TransactionType transaction_type
+        ProviderType provider_type
+        String provider
+        String provider_transaction_id
+        String provider_request_id
+        TransactionStatus status
+        RefundStatus refund_status
+        Float service_fee
+    }
+    Invoice {
+        UUID account_id
+        UUID transaction_id
+        String lookup_id
+        UUID item_id
+        String currency
+        Float price
+        Integer quantity
+    }
+    InvoiceAdjustment {
+        UUID invoice_id
+        UUID discount_id
+        UUID rule_id
+        UUID misc_id
+        Float amount
+    }
+    Grant {
+        UUID from_id
+        UUID to_id
+        GrantType grant_type
+        String code
+        String currency
+        Float price
+        Date validity
+    }
+    Mapper {
+        UUID from_id
+        UUID to_id
+        String from_type
+        String to_type
+    }
+    Misc {
+        UUID account_id
+        String name
+        String value
+        MiscType misc_type
+        MiscValueType misc_value_type
+    }
+    Policy {
+        String policy_no
+        String policy_file
+        String reason
+        String description
+        JSONB refund_to
+        String user_type
+        String policy_type
+    }
+    PlanType {
+        string ONE_TIME
+        string SUBSCRIPTION
+    }
+    PaymentType {
+        string ONE_TIME
+        string SUBSCRIPTION
+    }
+    TransactionType {
+        string ONE_TIME
+        string SUBSCRIPTION
+        string REFUND
+        string RETURN
+        string CANCELLATION
+        string PENALTY
+        string WALLET_CREDIT
+        string WALLET_DEBIT
+    }
+    ProviderType {
+        string ONLINE
+        string OFFLINE
+        string WALLET
+        string BANK
+        string CASH
+        string DIGITAL
+    }
+    TransactionStatus {
+        string SUCCESS
+        string FAILED
+        string PENDING
+    }
+    RefundStatus {
+        string REFUND_INITIATE
+        string REFUND_FAILURE
+        string REFUND_SUCCESS
+    }
+    GrantType {
+        string REFERRAL
+        string GIFT
+    }
+    MiscType {
+        string EXCLUSIVE
+        string INCLUSIVE
+    }
+    MiscValueType {
+        string PRICE
+        string PERCENTAGE
+        string VARIABLE_PERCENTAGE
+        string VARIABLE_PRICE
+    }
+    OrderStatus {
+        string ORDERED
+        string SHIPPED
+        string OUT_FOR_DELIVERY
+        string DELIVERED
+        string CANCELLED
+        string REPLACEMENT
+        string EXCHANGE
+        string RETURN
+    }
+    Plans ||--|| PlanType : "plan_type"
+    Order ||--|| PaymentType : "payment_type"
+    Order ||--|| OrderStatus : "status"
+    Transaction ||--|| TransactionType : "transaction_type"
+    Transaction ||--|| ProviderType : "provider_type"
+    Transaction ||--|| TransactionStatus : "status"
+    Transaction ||--|| RefundStatus : "refund_status"
+    Grant ||--|| GrantType : "grant_type"
+    Misc ||--|| MiscType : "misc_type"
+    Misc ||--|| MiscValueType : "misc_value_type"

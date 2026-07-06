@@ -1,0 +1,113 @@
+syntax = "proto3";
+
+package support;
+
+import "google/protobuf/struct.proto";
+
+
+message Support {
+  string id = 1;
+  string account_id = 2;
+  string lookup_id = 3;
+  string title = 4;
+  string description = 5;
+  string type = 6;
+  repeated string asset_path = 7;
+  string room_id = 8;
+  string severity = 9;
+  string status = 10;
+  google.protobuf.Struct meta_data = 11;
+}
+
+
+message BaseSupport {
+  string id = 1;
+  string created_at = 2;
+  string updated_at = 3;
+  bool is_active = 4;
+  string account_id = 5;
+  string lookup_id = 6;
+  string title = 7;
+  string description = 8;
+  string type = 9;
+  repeated string asset_path = 10;
+  string room_id = 11;
+  string severity = 12;
+  string status = 13;
+  google.protobuf.Struct meta_data = 14;
+}
+
+
+message SearchKey {
+  map<string, string> fields = 1;
+  google.protobuf.Struct meta_data = 2;
+}
+
+
+message Filter {
+  map<string, string> fields = 1;
+  google.protobuf.Struct meta_data = 2;
+}
+
+
+message ListSupportRequest {
+  // Filter
+  string id = 1;
+  string account_id = 2;
+  string search = 3;
+
+  SearchKey search_key = 4;
+  Filter filter = 5;
+  
+  // Pagination
+  int32 page = 6;
+  int32 page_size = 7;
+}
+
+
+message SupportListResponse {
+  repeated BaseSupport items = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+
+message ErrorResponse {
+  string status = 1;
+  string message = 2;
+}
+
+
+message CreateSupportResponse {
+  oneof result {
+    BaseSupport data = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+message GetSupportRequest {
+    string id = 1;
+}
+
+message DeleteSupportRequest {
+  string id = 1;
+}
+
+message DeleteSupportResponse {
+  oneof result {
+    string message = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+
+
+service SupportService {
+  rpc CreateSupport(Support) returns (CreateSupportResponse);
+  rpc UpdateSupport(Support) returns (CreateSupportResponse);
+  rpc GetSupport(GetSupportRequest) returns (CreateSupportResponse);
+  rpc ListSupport(ListSupportRequest) returns (SupportListResponse);
+  rpc DeleteSupport(DeleteSupportRequest) returns (DeleteSupportResponse);
+}

@@ -1,0 +1,123 @@
+version: "3.9"
+x-general-config: &general-env
+  APP_NAME: "${APP_NAME}"
+  ENVIRONMENT: "${ENVIRONMENT}"
+
+x-aws-config: &aws-env
+  CLIENT_ID: "${CLIENT_ID}"
+  CLIENT_SECRET: "${CLIENT_SECRET}"
+  AWS_REGION: "${AWS_REGION}"
+  S3_ACCESS_KEY_ID: "${STOR_ACCESS_KEY_ID}"
+  S3_SECRET_ACCESS_KEY: "${STOR_SECRET_ACCESS_KEY}"
+  S3_REGION: "${STOR_REGION}"
+  AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID}"
+  AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY}"
+  S3_BUCKET: "${STOR_BUCKET}"
+  S3_USERS_FOLDER: "${S3_USERS_FOLDER}"
+  S3_PUBLIC_FOLDER: "${S3_PUBLIC_FOLDER}"
+
+x-fcm-config: &fcm-env
+  FCM_TYPE: "${FCM_TYPE}"
+  FCM_PROJECT_ID: "${FCM_PROJECT_ID}"
+  FCM_PRIVATE_KEY_ID: "${FCM_PRIVATE_KEY_ID}"
+  FCM_PRIVATE_KEY: "${FCM_PRIVATE_KEY}"
+  FCM_CLIENT_ID: "${FCM_CLIENT_ID}"
+  FCM_CLIENT_EMAIL: "${FCM_CLIENT_EMAIL}"
+  FCM_AUTH_URI: "${FCM_AUTH_URI}"
+  FCM_TOKEN_URI: "${FCM_TOKEN_URI}"
+  FCM_AUTH_PROVIDER_X509_CERT_URL: "${FCM_AUTH_PROVIDER_X509_CERT_URL}"
+  FCM_CLIENT_X509_CERT_URL: "${FCM_CLIENT_X509_CERT_URL}"
+  FCM_UNIVERSE_DOMAIN: "${FCM_UNIVERSE_DOMAIN}"
+
+# --------------------------------------------------
+# Services
+# --------------------------------------------------
+
+services:
+
+  # ---------------- Zookeeper ----------------
+  zookeeper:
+    container_name: zookeeper
+    image: wurstmeister/zookeeper
+    ports:
+      - "2181:2181"
+    restart: unless-stopped
+    networks:
+      - kafka
+
+  # ---------------- Kafka ----------------
+  kafka:
+    container_name: kafka
+    image: apache/kafka:4.1.1
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_NUM_PARTITIONS: 1
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "localhost:9092", "--list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      - zookeeper
+    restart: unless-stopped
+    networks:
+      - kafka
+
+  # ---------------- Kafka UI ----------------
+  kafka-ui:
+    container_name: kafka-ui
+    image: provectuslabs/kafka-ui:latest
+    ports:
+      - "8082:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      DYNAMIC_CONFIG_ENABLED: "true"
+    depends_on:
+      kafka:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - kafka
+
+  # ---------------- Notification Consumer Service ----------------
+  isolated-notification:
+    container_name: isolated-notification
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      <<: [*general-env, *aws-env, *fcm-env]
+      KAFKA_HOST: kafka
+      KAFKA_PORT: 9092
+      KAFKA_TOPIC: notification-service
+      KAFKA_CONSUMER_GROUP: notification-service-consumer-group
+      FCM_CREDENTIALS_PATH: /app/fcm/fcm.json
+    volumes:
+      - ~/.aws:/root/.aws
+      - .:/app
+    depends_on:
+      kafka:
+        condition: service_healthy
+    restart: always
+    networks:
+      - kafka
+
+# --------------------------------------------------
+# Networks
+# --------------------------------------------------
+
+networks:
+  kafka:
+    driver: bridge

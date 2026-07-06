@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+
+package mapper;
+
+
+message Mapper {
+  string id = 1;
+  string from_id = 2;
+  string from_type = 3;
+  string to_id = 4;
+  string to_type = 5;
+  string created_at = 6;
+  string updated_at = 7;
+  string deleted_at = 8;
+  bool is_active = 9;
+  google.protobuf.Struct metadatas = 10;
+}
+
+message CreateMapperRequest {
+  string from_id = 1;
+  string from_type = 2;
+  string to_id = 3;
+  string to_type = 4;
+  google.protobuf.Struct metadatas = 5;
+}
+
+message UpdateMapperRequest {
+  string id = 1;
+  string from_id = 2;
+  string from_type = 3;
+  string to_id = 4;
+  string to_type = 5;
+  bool is_active = 6;
+  google.protobuf.Struct metadatas = 7;
+}
+
+message GetMapperRequest {
+  string id = 1;
+}
+
+message DeleteMapperRequest {
+  string id = 1;
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;           // Normal fields
+    google.protobuf.Struct metadatas = 2;     // Dynamic metadatas (JSONB)
+}
+
+message ListMapperRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+message MapperResponse {
+    string id = 1;
+    string from_id = 2;
+    string from_type = 3;
+    string to_id = 4;
+    string to_type = 5;
+    string created_at = 6;
+    string updated_at = 7;
+    string deleted_at = 8;
+    bool is_active = 9;
+    google.protobuf.Struct metadatas = 10;
+}
+
+message ListMapperResponse {
+  repeated MapperResponse  items = 1;
+    int32 total = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+    int32 total_pages = 5;
+
+}
+
+message DeleteMapperResponse {
+    bool success = 1;
+}
+
+service MapperService {
+  rpc CreateMapper(CreateMapperRequest) returns (MapperResponse);
+  rpc GetMapper(GetMapperRequest) returns (MapperResponse);
+  rpc UpdateMapper(UpdateMapperRequest) returns (MapperResponse);
+  rpc DeleteMapper(DeleteMapperRequest) returns (DeleteMapperResponse);
+  rpc ListMapper(ListMapperRequest) returns (ListMapperResponse);
+}

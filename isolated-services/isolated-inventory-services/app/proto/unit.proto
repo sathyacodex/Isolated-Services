@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/wrappers.proto";
+
+package unit;
+
+
+message Unit {
+  string id = 1;
+  string account_id = 2;
+  string name = 3;
+  string abbreviation = 4;
+  double precision = 5;
+  string created_at = 6;
+  string updated_at = 7;
+  string deleted_at = 8;
+  bool is_active = 9;
+  google.protobuf.Struct metadatas = 10;
+
+}
+
+message CreateUnitRequest {
+  string account_id = 1;
+  string name = 2;
+  string abbreviation = 3;
+  double precision = 4;
+  google.protobuf.Struct metadatas = 5;
+}
+
+message UpdateUnitRequest {
+  string id = 1;
+  string account_id = 2;
+  string name = 3;
+  string abbreviation = 4;
+  double precision = 5;
+  google.protobuf.BoolValue is_active = 6;
+  google.protobuf.Struct metadatas = 7;
+  string deleted_at = 8;
+}
+
+message GetUnitRequest {
+  string id = 1;
+}
+
+message DeleteUnitRequest {
+  string id = 1;
+}
+
+
+
+message UnitResponse {
+    string id = 1;
+    string account_id = 2;
+    string name = 3;
+    string abbreviation = 4;
+    double precision = 5;
+    string created_at = 6;
+    string updated_at = 7;
+    string deleted_at = 8;
+    google.protobuf.BoolValue is_active = 9;
+    google.protobuf.Struct metadatas = 10;
+}
+
+
+
+message ListUnitResponse {
+  repeated UnitResponse  items = 1;
+  int32 total = 2;        // total records matching filter
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+
+}
+
+message DeleteUnitResponse {
+    bool success = 1;
+}
+
+service UnitService {
+  rpc CreateUnit(CreateUnitRequest) returns (UnitResponse);
+  rpc GetUnit(GetUnitRequest) returns (UnitResponse);
+  rpc UpdateUnit(UpdateUnitRequest) returns (UnitResponse);
+  rpc DeleteUnit(DeleteUnitRequest) returns (DeleteUnitResponse);
+  rpc ListUnit(ListUnitRequest) returns (ListUnitResponse);
+}
+
+
+message FieldFilter {
+    map<string, google.protobuf.Value> fields = 1;          // Normal fields
+    google.protobuf.Struct metadatas = 2;    // Dynamic metadatas
+}
+
+message ListUnitRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}

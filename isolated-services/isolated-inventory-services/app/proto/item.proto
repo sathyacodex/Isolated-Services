@@ -1,0 +1,261 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/wrappers.proto";
+import "discount.proto";
+import "misc.proto";
+import "custom_attribute.proto";
+import "variant.proto";
+import "modifier.proto";
+import "product_type.proto";
+
+
+package item;
+
+
+message Item {
+    string id = 1;
+    string account_id = 2;
+    string category_id = 3;
+    string brand_id = 4;
+    string address_id = 5;
+    string policy_id = 6;
+    string name = 7;
+    string description = 8;
+    string unit_id = 9;
+    string currency = 10;
+    double mrp = 11;
+    double price = 12;
+    double cost_price = 13;
+    double minimum_floor_price = 14;
+    string sku = 15;
+    string gtin = 16;
+    int32 stock = 17;
+    int32 low_stock_threshold = 18;
+    string stock_status = 19;
+    double weight = 20;
+    double volumetric_weight = 21;
+    google.protobuf.Struct dimension = 22;
+    string expiry_date = 23;
+    string manufacturing_date = 24;
+    int32 duration = 25;
+    string plan_type = 26;
+    string status = 27;
+    int32 delivery_sla = 28;
+    bool returnable = 29;
+    bool replaceable = 30;
+    bool qc_required = 31;
+    int32 return_window = 32;
+    string refund_mode = 33;
+    bool free_shipping = 34;
+    bool cod_available = 35;
+    bool is_subscription = 36;
+    string created_at = 37;
+    string updated_at = 38;
+    string deleted_at = 39;
+    google.protobuf.BoolValue is_active = 40;
+    google.protobuf.Struct asset_paths = 41;
+    google.protobuf.Struct metadatas = 42;
+    repeated string variant_ids = 43;
+    repeated string modifier_ids = 44;
+    repeated string discount_ids = 45;
+    repeated string misc_ids = 46;
+    repeated string custom_attribute_ids = 47;
+}
+
+message CreateItemRequest {
+    string account_id = 1;
+    string category_id = 2;
+    string brand_id = 3;
+    string address_id = 4;
+    string policy_id = 5;
+    string name = 6;
+    string description = 7;
+    string unit_id = 8;
+    string currency = 9;
+    double mrp = 10;
+    double price = 11;
+    double cost_price = 12;
+    double minimum_floor_price = 13;
+    string sku = 14;
+    string gtin = 15;
+    int32 stock = 16;
+    int32 low_stock_threshold = 17;
+    string stock_status = 18;
+    double weight = 19;
+    double volumetric_weight = 20;
+    google.protobuf.Struct dimension = 21;
+    string expiry_date = 22;
+    string manufacturing_date = 23;
+    int32 duration = 24;
+    string plan_type = 25;
+    string status = 26;
+    int32 delivery_sla = 27;
+    bool returnable = 28;
+    bool replaceable = 29;
+    bool qc_required = 30;
+    int32 return_window = 31;
+    string refund_mode = 32;
+    bool free_shipping = 33;
+    bool cod_available = 34;
+    bool is_subscription = 35;
+    google.protobuf.Struct asset_paths = 36;
+    google.protobuf.Struct metadatas = 37;
+    repeated string variant_ids = 38;
+    repeated string modifier_ids = 39;
+    repeated string discount_ids = 40;
+    repeated string misc_ids = 41;
+    repeated string custom_attribute_ids = 42;
+    repeated string product_ids = 43;
+}
+
+
+message UpdateItemRequest {
+    string id = 1;
+    string category_id = 2;
+    string brand_id = 3;
+    string address_id = 4;
+    string policy_id = 5;
+    string name = 6;
+    string description = 7;
+    string unit_id = 8;
+    string currency = 9;
+    double mrp = 10;
+    double price = 11;
+    double cost_price = 12;
+    double minimum_floor_price = 13;
+    string sku = 14;
+    string gtin = 15;
+    int32 stock = 16;
+    int32 low_stock_threshold = 17;
+    string stock_status = 18;
+    double weight = 19;
+    double volumetric_weight = 20;
+    google.protobuf.Struct dimension = 21;
+    string expiry_date = 22;
+    string manufacturing_date = 23;
+    int32 duration = 24;
+    string plan_type = 25;
+    string status = 26;
+    int32 delivery_sla = 27;
+    bool returnable = 28;
+    bool replaceable = 29;
+    bool qc_required = 30;
+    int32 return_window = 31;
+    string refund_mode = 32;
+    bool free_shipping = 33;
+    bool cod_available = 34;
+    bool is_subscription = 35;
+    google.protobuf.Struct asset_paths = 36;
+    google.protobuf.Struct metadatas = 37;
+    repeated string variant_ids = 38;
+    repeated string modifier_ids = 39;
+    repeated string discount_ids = 40;
+    repeated string misc_ids = 41;
+    repeated string custom_attribute_ids = 42;
+    google.protobuf.BoolValue is_active = 43;
+    repeated string product_ids = 44;
+}
+
+message GetItemRequest { string id = 1; }
+
+
+message DeleteItemRequest { string id = 1; }
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct metadatas = 2;    // Dynamic metadatas 
+}
+
+message ListItemRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+message ItemResponse {
+    string id = 1;
+    string account_id = 2;
+    string category_id = 3;
+    string brand_id = 4;
+    string address_id = 5;
+    string policy_id = 6;
+    string name = 7;
+    string description = 8;
+    string unit_id = 9;
+    string currency = 10;
+    double mrp = 11;
+    double price = 12;
+    double cost_price = 13;
+    double minimum_floor_price = 14;
+    string sku = 15;
+    string gtin = 16;
+    int32 stock = 17;
+    int32 low_stock_threshold = 18;
+    string stock_status = 19;
+    double weight = 20;
+    double volumetric_weight = 21;
+    google.protobuf.Struct dimension = 22;
+    string expiry_date = 23;
+    string manufacturing_date = 24;
+    int32 duration = 25;
+    string plan_type = 26;
+    string status = 27;
+    int32 delivery_sla = 28;
+    bool returnable = 29;
+    bool replaceable = 30;
+    bool qc_required = 31;
+    int32 return_window = 32;
+    string refund_mode = 33;
+    bool free_shipping = 34;
+    bool cod_available = 35;
+    bool is_subscription = 36;
+    string created_at = 37;
+    string updated_at = 38;
+    string deleted_at = 39;
+    google.protobuf.BoolValue is_active = 40;
+    google.protobuf.Struct asset_paths = 41;
+    google.protobuf.Struct metadatas = 42;
+    repeated discount.Discount discounts = 43;
+    repeated variant.VariantResponse variants = 44;
+    repeated Modifier.ModifierResponse modifiers = 45;
+    repeated misc.Misc miscs = 46;
+    repeated custom_attribute.CustomAttribute custom_attribute = 47;
+    repeated product_type.BaseProductType product_types = 48;
+}
+
+
+message ItemMinimalResponse {
+    string id = 1;
+    string account_id = 2;
+    string name = 3;
+    string description = 4;
+    string unit_id = 5;
+    string currency = 6;
+    double mrp = 7;
+    double price = 8;
+    string sku = 9;
+    string gtin = 10;
+    int32 stock = 11;
+    google.protobuf.Struct asset_paths = 12;
+}
+
+
+message ListItemResponse { 
+    repeated ItemResponse items = 1;
+    int32 total = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+    int32 total_pages = 5;
+}
+
+message DeleteItemResponse { bool success = 1; }
+
+service ItemService {
+    rpc CreateItem(CreateItemRequest) returns (ItemResponse);
+    rpc GetItem(GetItemRequest) returns (ItemResponse);
+    rpc UpdateItem(UpdateItemRequest) returns (ItemResponse);
+    rpc DeleteItem(DeleteItemRequest) returns (DeleteItemResponse);
+    rpc ListItem(ListItemRequest) returns (ListItemResponse);
+}

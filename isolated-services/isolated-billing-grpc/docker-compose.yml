@@ -1,0 +1,58 @@
+services:
+
+  postgres:
+    container_name: postgres 
+    image: postgis/postgis:18-3.6
+    env_file:
+      - .env
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql
+    networks:
+      - isolated_billing_service
+
+  pgadmin:
+    container_name: pgadmin
+    image: elestio/pgadmin:REL-9_8
+    ports:
+      - "5050:80"
+    env_file:
+      - .env
+    networks:
+      - isolated_billing_service
+
+  redis:
+    container_name: redis
+    image: redis:8.4.0-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - isolated_billing_service
+
+  isolated-billing-grpc:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    ports:
+        - "50055:50055"
+    volumes:
+      - .:/app
+    depends_on:
+      - redis
+      - postgres
+    env_file:
+      - .env
+    restart: always
+    networks:
+      - isolated_billing_service
+
+volumes:
+  pg_data:
+  redis_data:
+
+networks:
+  isolated_billing_service:
+    driver: bridge

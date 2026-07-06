@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package mapper;
+
+import "google/protobuf/struct.proto";
+
+message Mapper {
+  string from_id = 1;
+  string from_type = 2;
+  string to_id = 3;
+  string to_type = 4;
+  string id = 5;
+  google.protobuf.Struct metadatas = 6;
+}
+
+message BaseMapper {
+  string id = 1;
+  google.protobuf.Struct metadatas = 2;
+  string created_at = 3;
+  string updated_at = 4;
+  string deleted_at = 5;
+  bool is_active = 6;
+
+  string from_id = 7;
+  string from_type = 8;
+  string to_id = 9;
+  string to_type = 10;
+}
+
+
+message CreateMapperResponse {
+  oneof result {
+    BaseMapper data = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+message ListMapperRequest {
+  // Filter
+  string id = 1;
+
+  // Pagination
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message MapperListResponse {
+  repeated BaseMapper data = 1;
+  int32 total = 2;        // total records matching filter
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}
+
+message ErrorDetail {
+  string field = 1;
+  string message = 2;
+  string type = 3;
+}
+
+message ErrorResponse {
+  string status = 1;
+
+  oneof body {
+    string message = 2;                 // For simple errors
+    google.protobuf.Struct errors = 3;  // For Pydantic / validation errors
+  }
+}
+
+service MapperService {
+  rpc Create(Mapper) returns (CreateMapperResponse);
+  rpc List(ListMapperRequest) returns (MapperListResponse);
+  rpc Update(Mapper) returns (CreateMapperResponse);
+  rpc Delete(Mapper) returns (ErrorResponse);
+}

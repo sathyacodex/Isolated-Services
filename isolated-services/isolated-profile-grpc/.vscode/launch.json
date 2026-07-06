@@ -1,0 +1,18 @@
+{
+    "configurations": [
+        {
+            "name": "Containers: Python",
+            "type": "docker",
+            "request": "launch",
+            "preLaunchTask": "docker-run: debug",
+            "python": {
+                "pathMappings": [
+                    {
+                        "localRoot": "${workspaceFolder}",
+                        "remoteRoot": "/app"
+                    }
+                ]
+            }
+        }
+    ]
+}

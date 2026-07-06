@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/wrappers.proto";
+
+package modifieroptions;
+
+
+
+message CreateModifieroptionsRequest{
+  string modifier_id = 1;   
+  string account_id = 2;    
+  string name = 3;
+  string currency = 4;
+  double price = 5;
+  google.protobuf.Struct metadatas = 6;
+  google.protobuf.Struct asset_path = 7;
+
+}
+
+message UpdateModifieroptionsRequest{
+  string id = 1;
+  string modifier_id = 2;
+  string account_id = 3;
+  string name = 4;
+  string currency = 5;
+  double price = 6;
+  google.protobuf.Struct asset_path = 7;
+  google.protobuf.BoolValue is_active = 8; 
+  google.protobuf.Struct metadatas = 9;
+  string deleted_at = 10;
+}
+
+message GetModifieroptionsRequest{
+  string id = 1;
+
+}
+
+message DeleteModifieroptionsRequest {
+  string id = 1;
+}
+
+
+message FieldFilter {
+  map<string, string> fields = 1;        // Normal fields
+  google.protobuf.Struct meta_data = 2;  // Dynamic meta_data
+}
+
+message ListModifieroptionsRequest {
+  FieldFilter search_key = 1;
+  FieldFilter filter = 2;
+
+}
+
+message ModiferoptionsResponse {
+
+  string id = 1;
+  string modifier_id = 2;   
+  string account_id = 3;    
+  string name = 4;
+  string currency = 5;
+  double price = 6;
+  google.protobuf.Struct asset_path = 7;
+  string created_at = 8;
+  string updated_at = 9;
+  string deleted_at = 10;
+  google.protobuf.BoolValue is_active = 11;
+  google.protobuf.Struct metadatas = 12;
+
+}
+
+
+message ListModifieroptionsResponse{
+  repeated ModiferoptionsResponse items = 1;
+
+}
+
+message DeleteModifieroptionsResponse{
+   bool success = 1;
+
+}
+
+
+service ModifieroptionsService {
+
+  rpc CreateModifieroptions(CreateModifieroptionsRequest) returns (ModiferoptionsResponse);
+  rpc GetModifieroptions(GetModifieroptionsRequest) returns (ModiferoptionsResponse);
+  rpc UpdateModifieroptions(UpdateModifieroptionsRequest) returns (ModiferoptionsResponse);
+  rpc DeleteModifieroptions(DeleteModifieroptionsRequest) returns (DeleteModifieroptionsResponse);
+  rpc ListModifieroptions(ListModifieroptionsRequest) returns (ListModifieroptionsResponse);
+  
+}

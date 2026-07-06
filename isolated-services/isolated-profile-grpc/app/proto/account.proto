@@ -1,0 +1,127 @@
+syntax = "proto3";
+
+package account;
+
+import "google/protobuf/struct.proto";
+
+message ReadAccount {
+  google.protobuf.Struct data = 1;
+}
+
+message Account {
+  string auth_id = 1;
+  string name = 2;
+  string country_code = 3;
+  string phone_number = 4;
+  string email = 5;
+  string dob = 6;
+  string gender = 7;
+  string status = 8;
+  string avatar_path = 9;
+  string notification_token = 10;
+  string id = 12;
+  google.protobuf.Struct metadatas = 13;
+  string account_status = 14;
+  string pin = 15;
+  google.protobuf.Struct slots = 16;
+  repeated string docs = 17;
+  repeated string known_languages = 18;
+  string first_name = 19;
+  string last_name = 20;
+  string middle_name = 21;
+  string last_login_at = 22;
+  string nationality = 23;
+  string description = 24;
+  double service_fee = 25;
+  string duration = 26;
+  repeated string preferred_communication_mode = 27;
+  double experience = 28;
+  optional bool is_active = 29;
+}
+
+message BaseAccount {
+  string id = 1;
+  google.protobuf.Struct metadatas = 2;
+  string created_at = 3;
+  string updated_at = 4;
+  string deleted_at = 5;
+  bool is_active = 6;
+  string auth_id = 7;
+  string name = 8;
+  string country_code = 9;
+  string phone_number = 10;
+  string email = 11;
+  string dob = 12;
+  string gender = 13;
+  string status = 14;
+  string avatar_path = 15;
+  string notification_token = 16;
+  repeated google.protobuf.Struct roles = 17;
+  string account_status = 18;
+  string pin = 19;
+  google.protobuf.Struct slots = 20;
+  repeated string docs = 21;
+  repeated string known_languages = 22;
+  string first_name = 23;
+  string last_name = 24;
+  string middle_name = 25;
+  repeated google.protobuf.Struct address = 26;
+  string last_login_at = 27;
+  string nationality = 28;
+  string description = 29;
+  double service_fee = 30;
+  string duration = 31;
+  repeated string preferred_communication_mode = 32;
+  double experience = 33;
+}
+
+message CreateAccountResponse {
+  oneof result {
+    BaseAccount data = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct meta_data = 2;    // Dynamic meta_data
+}
+
+message ListAccountRequest {
+    FieldFilter search_key = 1;
+    FieldFilter filter = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+}
+
+message AccountListResponse {
+  repeated BaseAccount data = 1;
+  int32 total = 2;        // total records matching filter
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+  google.protobuf.Struct meta_data = 6;
+}
+
+message ErrorDetail {
+  string field = 1;
+  string message = 2;
+  string type = 3;
+}
+
+message ErrorResponse {
+  string status = 1;
+
+  oneof body {
+    string message = 2;                 // For simple errors
+    google.protobuf.Struct errors = 3;  // For Pydantic / validation errors
+  }
+}
+
+service AccountService {
+  rpc Create(Account) returns (CreateAccountResponse);
+  rpc Read(Account) returns (ReadAccount);
+  rpc List(ListAccountRequest) returns (AccountListResponse);
+  rpc Update(Account) returns (CreateAccountResponse);
+  rpc Delete(Account) returns (ErrorResponse);
+}

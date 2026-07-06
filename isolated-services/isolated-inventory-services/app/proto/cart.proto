@@ -1,0 +1,198 @@
+syntax = "proto3";
+
+import "unit.proto";
+import "modifier_options.proto";
+import "variant_options.proto";
+import "item.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/wrappers.proto";
+
+package cart;
+
+message CartRequest {
+  string account_id = 1;       
+  string item_id = 2;   
+  string variant_id = 3;
+  repeated string modifier_ids = 4;
+  string unit_id = 5;
+  google.protobuf.Int32Value quantity = 6;   // Optional
+  google.protobuf.BoolValue selected = 7;    // Optional
+  string service_type = 8;
+}
+
+// Separate request for updating a cart line. Only provided fields are applied.
+message UpdateCartRequest {
+  string id = 1;
+  string account_id = 2;       // Required
+  string item_id = 3;         // Required
+  string variant_id = 4;      // Optional: use "NA" or empty for no variant
+  repeated string modifier_ids = 5;  // Optional: if set, replaces existing
+  string unit_id = 6;         // Optional
+  google.protobuf.Int32Value quantity = 7;   // Optional
+  google.protobuf.BoolValue selected = 8;     // Optional: select/deselect this line
+  string service_type = 9;   // Optional: "cart" or "wishlist"
+  google.protobuf.BoolValue selected_all = 10; // Optional
+}
+
+message BaseCart {
+  string id = 1;
+  string account_id = 2;       
+  string item_id = 3;   
+  string variant_id = 4;
+  repeated string modifier_ids = 5;
+  string unit_id = 6;
+  int32 quantity = 7;
+  string created_at = 8;
+  string updated_at = 9;
+  google.protobuf.BoolValue selected = 10;
+  string service_type = 11;
+  unit.Unit unit = 12;
+  repeated modifieroptions.ModiferoptionsResponse modifiers = 13;
+  variantoptions.VariantoptionsMinimalResponse variant = 14;
+  item.ItemMinimalResponse item = 15;
+  google.protobuf.Struct metadatas = 16;  // Dynamic metadatas
+}
+
+message FieldFilter {
+    map<string, string> fields = 1;          // Normal fields
+    google.protobuf.Struct metadatas = 2;     // Dynamic metadatas
+}
+
+message ListCartRequest {
+  // Required: account_id to filter cart items
+  string account_id = 1;
+  FieldFilter search_key = 2;  // Optional: search with case-insensitive substring matching
+  FieldFilter filter = 3;       // Optional: exact match filtering
+  int32 page = 4;             // Items per page (default: 20)
+  int32 page_size = 5;              // Skip items (1-based page number, default: 1)
+  string service_type = 6;
+}
+
+
+message CartListResponse {
+  // Common response envelope
+  string status = 1;
+  string message = 2;
+  repeated BaseCart items = 3;
+  int32 total = 4;        // total records matching filter
+  int32 page = 5;
+  int32 page_size = 6;
+  int32 total_pages = 7;
+}
+
+message ErrorResponse {
+  string status = 1;       
+  string message = 2;   
+}
+
+message SuccessResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message CreateCartResponse {
+  oneof result {
+    BaseCart data = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+// Generic message-only response (no cart data)
+message CartMessageResponse {
+  string status = 1;
+  string message = 2;
+}
+
+// Single cart item response with status/message + data
+message CartReadResponse {
+  string status = 1;
+  string message = 2;
+  BaseCart data = 3;
+}
+
+
+message GetCartRequest {
+  string item_id = 1;
+  string account_id = 2;
+}
+
+message DeleteCartRequest {
+  string account_id = 1;    // Required
+  string id = 2;            // Required: cart line ID (matches Kafka "id")
+  string service_type = 3;  // Optional: "cart" or "wishlist", default "cart"
+}
+
+message DeleteCartResponse {
+  oneof result {
+    SuccessResponse success = 1;
+    ErrorResponse error = 2;
+  }
+}
+
+message CheckoutRequest {
+  string account_id = 1;       // Required
+  repeated string item_ids = 2; // Optional: checkout specific items, otherwise all selected
+  string service_type = 3;      // Optional: "cart" or "wishlist", default "cart"
+  
+
+}
+
+message CheckoutItem {
+  string account_id = 1;
+  string id = 2;
+  string name = 3;
+  string item_id = 4;
+  string variant_id = 5;
+  repeated string modifier_ids = 6;
+  string unit_id =7;
+  int32 quantity = 8;
+  double unit_price = 9;
+  double modifiers_total = 10;
+  double line_total = 11;
+}
+
+
+message AppliedDiscount {
+  string discount_id = 1;
+  string rule_id = 2;
+  string item_id = 3;
+  double amount = 4;
+  string apply_type = 5;
+}
+
+message AppliedTax {
+  string misc_id = 1;
+  string item_id = 2;
+  string name = 3;
+  double value = 4;
+  double amount = 5;
+  string apply_type = 6;
+}
+
+message CheckoutResponse {
+  string status = 1;
+  string message = 2;
+  repeated CheckoutItem items = 3;
+  double items_subtotal = 4;
+  double total_discount = 5;
+  repeated AppliedDiscount applied_discounts = 6;
+  double tax_total = 7;
+  repeated AppliedTax applied_taxes = 8;
+  double shipping_fee = 9;
+  double payable_amount = 10;
+  int32 total_items_quantity = 11;
+  item.ItemMinimalResponse item = 12;
+  }
+
+
+
+
+
+service CartService {
+  rpc Create(CartRequest) returns (CartMessageResponse);
+  rpc Update(UpdateCartRequest) returns (CartMessageResponse);
+  rpc Read(GetCartRequest) returns (CartReadResponse);
+  rpc Delete(DeleteCartRequest) returns (CartMessageResponse);
+  rpc ListCart(ListCartRequest) returns (CartListResponse);
+  rpc Checkout(CheckoutRequest) returns (CheckoutResponse);
+}
